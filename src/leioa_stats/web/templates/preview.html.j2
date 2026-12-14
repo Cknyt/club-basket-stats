@@ -13,6 +13,7 @@
   <button type="button" class="print-button no-print" data-print hidden>Imprimir la previa</button>
 </section>
 
+<div class="bento-top">
 <section class="insights" id="claves">
   <h2>Tres claves</h2>
   {% if pace_scenario %}<p class="meta">{{ pace_scenario }}</p>{% endif %}
@@ -25,6 +26,13 @@
   {% endif %}
   {{ how("Cada cruce enfrenta lo que hace un equipo con lo que permite el otro (" ~ team_name ~ ": " ~ own_games ~ " partidos; " ~ rival ~ ": " ~ rival_games ~ "). Solo se da un veredicto cuando el cruce se distingue del azar, con confianza alta o media, como en el resto de la web.") }}
 </section>
+{% if ideas %}
+<section class="insights" id="ideas">
+  <h2>Ideas para el partido</h2>
+  <ul class="key-list">{% for i in ideas %}<li>{{ i.text | format_insight | safe }} <span class="conf {{ i.confidence }}">{{ i.confidence }}</span></li>{% endfor %}</ul>
+</section>
+{% endif %}
+</div>
 
 <section id="parar">
   <h2>A quién parar</h2>
@@ -66,13 +74,6 @@
     {% else %}<p class="hint">Nada claro todavía.</p>{% endif %}
   </section>
 </div>
-
-{% if ideas %}
-<section class="insights" id="ideas">
-  <h2>Ideas para el partido</h2>
-  <ul class="key-list">{% for i in ideas %}<li>{{ i.text | format_insight | safe }} <span class="conf {{ i.confidence }}">{{ i.confidence }}</span></li>{% endfor %}</ul>
-</section>
-{% endif %}
 
 {% if ai_report %}
 <section id="informe-ia">

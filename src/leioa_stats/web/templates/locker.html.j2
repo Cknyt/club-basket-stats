@@ -8,7 +8,10 @@
   {% if rival_out or missed_last %}
   <p class="note">{% if rival_out %}Bajas: {{ rival_out | map('title') | join(', ') }}. {% endif %}{% if missed_last %}No jugaron el último: {{ missed_last | join(", ") }}.{% endif %}</p>
   {% endif %}
-  <button type="button" class="print-button no-print" data-print hidden>Imprimir hoja</button>
+  <div class="actions no-print">
+    <button type="button" class="print-button" data-print hidden>Imprimir hoja</button>
+    <button type="button" class="print-button" id="copy-whatsapp">Copiar para WhatsApp</button>
+  </div>
 </section>
 
 <section class="insights" id="reglas">
@@ -34,4 +37,32 @@
   {% endfor %}
   </ul>
 </section>
+<script>
+(function () {
+  var btn = document.getElementById("copy-whatsapp");
+  if (!btn || !navigator.clipboard) return;
+  btn.addEventListener("click", function () {
+    var lines = ["*{{ team_name }} – {{ rival }}*"];
+    var rules = document.querySelectorAll("#reglas li");
+    if (rules.length) {
+      lines.push("", "*3 claves:*");
+      rules.forEach(function (li, i) { lines.push((i + 1) + ". " + li.textContent.trim()); });
+    }
+    var players = document.querySelectorAll("#rivales .locker-list li");
+    if (players.length) {
+      lines.push("", "*A quién defender:*");
+      players.forEach(function (li) {
+        var num = li.querySelector(".locker-num").textContent.trim();
+        var name = li.querySelector("strong").textContent.trim();
+        var cue = li.querySelector(".locker-cue").textContent.trim();
+        lines.push("• " + num + " " + name + " — " + cue);
+      });
+    }
+    navigator.clipboard.writeText(lines.join("\n")).then(function () {
+      btn.textContent = "¡Copiado!";
+      setTimeout(function () { btn.textContent = "Copiar para WhatsApp"; }, 2000);
+    });
+  });
+})();
+</script>
 {% endblock %}

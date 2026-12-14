@@ -689,6 +689,18 @@ details.how > p { margin: 4px 0 0; }
 .pct-val { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pct-val small { color: var(--muted); font-size: 0.75rem; }
 
+/* Previa Bento + Tarjeta Pública tipo póster. */
+.bento-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin: 12px 0; }
+.bento-top > section { margin: 0; }
+.poster-hero {
+  background: linear-gradient(135deg, var(--header-bg) 0%, #1e293b 100%);
+  color: #fff; border: 0; border-radius: 16px; padding: 22px 20px; text-align: center;
+}
+.poster-hero h1 { color: #fff; font-size: 2.1rem; margin: 8px 0 14px; }
+.poster-score { display: inline-block; padding: 2px 12px; margin: 0 6px; border-radius: 8px; background: var(--accent); color: #0f172a; }
+.poster-hero table.data { background: rgba(255, 255, 255, 0.06); border-radius: 8px; overflow: hidden; }
+.poster-hero table.data th, .poster-hero table.data td { color: #fff; border-color: rgba(255, 255, 255, 0.14); background: transparent !important; }
+
 /* Tablas anchas en el móvil (page.js): primeras columnas y botón para ver todas. */
 table.compact th:nth-child(n+6), table.compact td:nth-child(n+6) { display: none; }
 table.compact th, table.compact td { padding-left: 6px; padding-right: 6px; }
