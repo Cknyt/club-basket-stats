@@ -226,4 +226,25 @@
       }
     });
   }
+
+  // Selector Zonas | Tiros individuales.
+  Array.prototype.forEach.call(document.querySelectorAll(".shot-tabs"), function (group) {
+    var parent = group.parentElement;
+    var btns = group.querySelectorAll("[data-shot-view]");
+    btns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var view = btn.getAttribute("data-shot-view");
+        btns.forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+        Array.prototype.forEach.call(parent.querySelectorAll("[data-shot-panel]"), function (panel) {
+          var show = panel.getAttribute("data-shot-panel") === view;
+          panel.hidden = !show;
+          if (show && window.Plotly) {
+            Array.prototype.forEach.call(panel.querySelectorAll(".plotly-graph-div"), function (g) {
+              window.Plotly.Plots.resize(g);
+            });
+          }
+        });
+      });
+    });
+  });
 })();

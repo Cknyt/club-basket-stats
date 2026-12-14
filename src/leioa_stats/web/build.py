@@ -390,7 +390,7 @@ def match_page(match, stats, moves, tables, stints, team_name) -> dict:
         "factors": table(pd.concat([efficiency, advanced]).round(1)),
         "box": table(box_score(players[players["team"] == team_name], player_on_off(match_stints))),
         "box_rival": table(box_score(players[players["team"] != team_name])),
-        "timeline": charts.to_html(charts.score_timeline(stats, moves, team_name)),
+        "timeline": charts.to_html(charts.score_timeline(stats, moves, team_name, runs=runs)),
         "shots": charts.to_html(charts.shot_chart(shots[shots["team"] == team_name])),
         "shots_rival": charts.to_html(charts.shot_chart(shots[shots["team"] != team_name])),
         "zones": table(zone_summary(shots[shots["team"] == team_name]), "Zona"),
@@ -531,6 +531,7 @@ def season_page(matches, tables, stints, team_name, upcoming) -> dict:
         "lineups_incomplete": number(round(incomplete, 1)) if incomplete else None,
         "legend": legend(numbers),
         "shots": charts.to_html(charts.shot_chart(shots[shots["team"] == team_name])),
+        "zone_court": charts.zone_court_svg(shots[shots["team"] == team_name], shots),
         "zones": table(zones, "Zona"),
         "zones_rivals": table(zone_summary(rival_shots), "Zona"),
         "issues_total": sum(g["issues"] for g in games),
@@ -1033,6 +1034,38 @@ def preview_page(rival, tables, stints, league, average, team_name, upcoming, st
     }
 
 
+def _percentile_bars(league: pd.DataFrame, team_name: str) -> list[dict]:
+    """Barras de percentil (0-100) del equipo frente a la liga para los 8 indicadores clave."""
+    team_ranks = ranks(league, team_name)
+    n = len(league)
+    labels = [
+        ("ORtg", "Ataque (ORtg)"),
+        ("DRtg", "Defensa (DRtg)"),
+        ("NETO", "Neto"),
+        ("RITMO", "Ritmo"),
+        ("eFG%", "Tiro (eFG%)"),
+        ("PER%", "Pérdidas (PER%)"),
+        ("RO%", "Rebote of. (RO%)"),
+        ("TL/TC", "Tiros libres"),
+    ]
+    bars = []
+    for col, label in labels:
+        r = int(team_ranks[col])
+        pct = round(100 * (n - r) / max(n - 1, 1)) if n > 1 else 50
+        tier = "good" if pct >= 67 else ("bad" if pct <= 33 else "mid")
+        bars.append(
+            {
+                "label": label,
+                "value": number(league.loc[team_name, col]),
+                "rank": r,
+                "n": n,
+                "pct": pct,
+                "tier": tier,
+            }
+        )
+    return bars
+
+
 def team_page(team_name, all_matches, tables, stints, league, average, own_team) -> dict:
     """Datos de la página de scouting de un equipo de la liga."""
     players, shots = tables["players"], tables["shots"]
@@ -1109,6 +1142,8 @@ def team_page(team_name, all_matches, tables, stints, league, average, own_team)
         **ball_section(team_name, tables),
         "pbp_possessions": table(pbp_poss, "Situación") if not pbp_poss.empty else "",
         "shot_quality": table(shot_quality, "Equipo") if not team_shots.empty else "",
+        "zone_court": charts.zone_court_svg(team_shots, shots),
+        "percentiles": _percentile_bars(league, team_name),
         "home_away": table(ha_split, "Pista") if not ha_split.empty else "",
         "away_absences": away_miss,
         "role_changes": role_changes,

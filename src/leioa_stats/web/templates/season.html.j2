@@ -78,7 +78,16 @@
   {% endfor %}
   </div>
   <h3>Mapa de tiros</h3>
+  {% if zone_court %}
+  <div class="shot-tabs" role="group" aria-label="Vista de tiros">
+    <button type="button" data-shot-view="zones" aria-pressed="true">Zonas (calor)</button>
+    <button type="button" data-shot-view="dots" aria-pressed="false">Tiros individuales</button>
+  </div>
+  <div class="chart" data-shot-panel="zones">{{ zone_court | safe }}</div>
+  <div class="chart" data-shot-panel="dots" hidden>{{ shots | safe }}</div>
+  {% else %}
   <div class="chart">{{ shots | safe }}</div>
+  {% endif %}
   <h3>Por zonas</h3>
   <div class="table-wrap">{{ zones | safe }}</div>
   <h3>Por zonas, rivales</h3>

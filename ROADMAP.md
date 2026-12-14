@@ -51,7 +51,7 @@ Evolución planificada sobre la base de `leioa-sbt-stats`, priorizando impacto r
 - [x] Ordenación por columnas (`tables.js`) con soporte numérico español, mapa de calor sutil por columna y filtros rápidos.
 
 ### Fase UX-4 · Visualización de Datos Nivel Pro
-- [ ] Cancha de zonas caliente/fría con selector `Zonas | Puntos`, barras de percentil de liga y timeline bipolar de partido con sombreado de parciales.
+- [x] Cancha de zonas caliente/fría con selector `Zonas | Puntos`, barras de percentil de liga y timeline bipolar de partido con sombreado de parciales.
 
 ### Fase UX-5 · Experiencia Táctica "Lista para Pista"
 - [ ] Previa en formato *Bento*, botón **«Copiar para WhatsApp»** en Hoja de Vestuario y póster visual en Tarjeta Pública.

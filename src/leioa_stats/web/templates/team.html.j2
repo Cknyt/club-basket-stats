@@ -17,6 +17,17 @@
     <span data-term="Rebote of.">Rebote of. <b>{{ ranks['RO%'] }}º</b></span>
     <span data-term="Tiros libres">Tiros libres <b>{{ ranks['TL/TC'] }}º</b></span>
   </div>
+  {% if percentiles %}
+  <div class="pct-bars">
+  {% for b in percentiles %}
+    <div class="pct-row">
+      <span class="pct-label">{{ b.label }}</span>
+      <span class="pct-track"><span class="pct-fill {{ b.tier }}" style="width: {{ b.pct }}%"></span><i class="pct-mid" title="Media liga"></i></span>
+      <span class="pct-val"><b>{{ b.value }}</b> <small>{{ b.rank }}º/{{ b.n }}</small></span>
+    </div>
+  {% endfor %}
+  </div>
+  {% endif %}
   <p class="hint">Puesto entre los {{ n_teams }} equipos de la liga (1º = el mejor; en ritmo, el más rápido).</p>
 </section>
 
@@ -111,7 +122,16 @@
 {% endcall %}
 
 {% call fold("mapa", "Mapa de tiros del equipo") %}
+  {% if zone_court %}
+  <div class="shot-tabs" role="group" aria-label="Vista de tiros">
+    <button type="button" data-shot-view="zones" aria-pressed="true">Zonas (calor)</button>
+    <button type="button" data-shot-view="dots" aria-pressed="false">Tiros individuales</button>
+  </div>
+  <div class="chart" data-shot-panel="zones">{{ zone_court | safe }}</div>
+  <div class="chart" data-shot-panel="dots" hidden>{{ shots | safe }}</div>
+  {% else %}
   <div class="chart">{{ shots | safe }}</div>
+  {% endif %}
   <div class="table-wrap">{{ zones | safe }}</div>
   <h3>Lo que concede su defensa, por zonas</h3>
   <p class="hint">Tiros de sus rivales contra este equipo.</p>
