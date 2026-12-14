@@ -13,9 +13,10 @@
 
 <section class="insights" id="claves">
   <h2>Tres claves</h2>
+  {% if pace_scenario %}<p class="meta">{{ pace_scenario }}</p>{% endif %}
   {% if keys %}
   <ul class="key-list">
-    {% for k in keys %}<li>{{ k.text }} <span class="conf {{ k.confidence }}">{{ k.confidence }}</span></li>{% endfor %}
+    {% for k in keys %}<li>{{ k.text | format_insight | safe }} <span class="conf {{ k.confidence }}">{{ k.confidence }}</span></li>{% endfor %}
   </ul>
   {% else %}
   <p class="note">Ningún cruce se distingue todavía del azar. Con más partidos saldrán las claves.</p>
@@ -27,8 +28,8 @@
   <h2>A quién parar</h2>
   {% if stop or fouls %}
   <ul class="key-list">
-    {% for i in stop %}<li>{{ i.text }} <span class="conf {{ i.confidence }}">{{ i.confidence }}</span></li>{% endfor %}
-    {% for f in fouls %}<li>{{ f }}</li>{% endfor %}
+    {% for i in stop %}<li>{{ i.text | format_insight | safe }} <span class="conf {{ i.confidence }}">{{ i.confidence }}</span></li>{% endfor %}
+    {% for f in fouls %}<li>{{ f | format_insight | safe }}</li>{% endfor %}
   </ul>
   {% endif %}
   <h3>Sus jugadores con más minutos</h3>
@@ -40,17 +41,26 @@
   <ul class="key-list">{% for s in similar %}<li>{{ s }}</li>{% endfor %}</ul>
   {{ how(similar_method, "Cómo se comparan") }}
   {% endif %}
+  {% if connections %}
+  <h3>Sus 3 conexiones más frecuentes</h3>
+  <div class="table-wrap">{{ connections | safe }}</div>
+  {% endif %}
+  {% if clutch %}
+  <h3>En finales apretados ({{ clutch_record }} en {{ clutch_games }} partidos)</h3>
+  <p class="hint">Últimos 5 minutos con 5 puntos o menos de diferencia: quién asume los tiros.</p>
+  <div class="table-wrap">{{ clutch | safe }}</div>
+  {% endif %}
 </section>
 
 <div class="two-columns">
   <section id="ataque">
     <h2>Dónde hacer daño</h2>
-    {% if attack %}<ul class="key-list">{% for k in attack %}<li>{{ k.text }} <span class="conf {{ k.confidence }}">{{ k.confidence }}</span></li>{% endfor %}</ul>
+    {% if attack %}<ul class="key-list">{% for k in attack %}<li>{{ k.text | format_insight | safe }} <span class="conf {{ k.confidence }}">{{ k.confidence }}</span></li>{% endfor %}</ul>
     {% else %}<p class="hint">Nada claro todavía.</p>{% endif %}
   </section>
   <section id="defensa">
     <h2>Qué nos pueden hacer</h2>
-    {% if defense %}<ul class="key-list">{% for k in defense %}<li>{{ k.text }} <span class="conf {{ k.confidence }}">{{ k.confidence }}</span></li>{% endfor %}</ul>
+    {% if defense %}<ul class="key-list">{% for k in defense %}<li>{{ k.text | format_insight | safe }} <span class="conf {{ k.confidence }}">{{ k.confidence }}</span></li>{% endfor %}</ul>
     {% else %}<p class="hint">Nada claro todavía.</p>{% endif %}
   </section>
 </div>
@@ -58,7 +68,7 @@
 {% if ideas %}
 <section class="insights" id="ideas">
   <h2>Ideas para el partido</h2>
-  <ul class="key-list">{% for i in ideas %}<li>{{ i.text }} <span class="conf {{ i.confidence }}">{{ i.confidence }}</span></li>{% endfor %}</ul>
+  <ul class="key-list">{% for i in ideas %}<li>{{ i.text | format_insight | safe }} <span class="conf {{ i.confidence }}">{{ i.confidence }}</span></li>{% endfor %}</ul>
 </section>
 {% endif %}
 
@@ -70,13 +80,19 @@
 </section>
 {% endif %}
 
+{% if lineups %}
+{% call fold("quintetos", "Sus 5 quintetos más usados", extra_class="no-print") %}
+  <p class="hint">Los 5 quintetos con más minutos de {{ rival }}, ordenados de mejor a peor por +/-.</p>
+  <div class="table-wrap">{{ lineups | safe }}</div>
+{% endcall %}
+{% endif %}
+
 {% if forecast %}
-<section id="pronostico">
-  <h2>Pronóstico orientativo</h2>
+{% call fold("pronostico", "Pronóstico orientativo", extra_class="no-print") %}
   <p class="big-number">{{ forecast.own }} – {{ forecast.rival }}</p>
   <p>Probabilidad de victoria de {{ team_name }}: <b>{{ forecast.probability }} %</b> (margen esperado {{ forecast.margin }}, ± {{ forecast.spread }} puntos en 2 de cada 3 partidos).</p>
   {{ how(forecast.method) }}
-</section>
+{% endcall %}
 {% endif %}
 
 {% if matchups %}

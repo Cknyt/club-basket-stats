@@ -13,6 +13,7 @@
         {% for g in games %}<span class="badge {{ 'win' if g.won else 'loss' }}" title="Jornada {{ g.match.round }}">{{ 'V' if g.won else 'D' }}</span>{% endfor %}
       </p>
     </div>
+    <p class="back"><a href="equipos/{{ own_slug }}.html">Ficha completa de {{ team_name }} (rotación, faltas, clutch) →</a></p>
   </section>
 
   {% if next_match %}
@@ -96,6 +97,20 @@
   <h3>Tríos</h3>
   <div class="table-wrap">{{ trios | safe }}</div>
 {% endcall %}
+
+{% if connections or clutch %}
+{% call fold("autoscouting", "Conexiones y finales apretados") %}
+  {% if connections %}
+  <h3>Top 5 conexiones de pase</h3>
+  <div class="table-wrap">{{ connections | safe }}</div>
+  {% endif %}
+  {% if clutch %}
+  <h3>Finales apretados ({{ clutch_record }} en {{ clutch_games }} partidos)</h3>
+  <p class="hint">Últimos 5 minutos con 5 puntos o menos de diferencia: quién asume los tiros.</p>
+  <div class="table-wrap">{{ clutch | safe }}</div>
+  {% endif %}
+{% endcall %}
+{% endif %}
 
 {% include "glossary.html.j2" %}
 {% endblock %}

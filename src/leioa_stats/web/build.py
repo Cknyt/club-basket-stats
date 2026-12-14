@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pandas as pd
 from jinja2 import Environment, FileSystemLoader, select_autoescape
+from markupsafe import escape
 from plotly.offline import get_plotlyjs
 
 from leioa_stats import ai_report
@@ -162,13 +163,45 @@ def table(df: pd.DataFrame, index_name: str = "") -> str:
     return df.to_html(classes="data", border=0, na_rep="–", float_format=number)
 
 
-def lineup_table(lineups: pd.DataFrame, numbers: dict[str, str]) -> str:
+def _surname(player: str) -> str:
+    """Primer apellido (o nombre si solo hay una palabra) para etiquetas compactas."""
+    parts = display_name(player).split()
+    return parts[1] if len(parts) > 1 else parts[0]
+
+
+def format_insight(text: str) -> str:
+    """Separa en negrita la consigna táctica del respaldo numérico."""
+    escaped = str(escape(text))
+    if ": " in escaped:
+        head, tail = escaped.split(": ", 1)
+        return f'<strong>{head}:</strong> <span class="insight-detail">{tail}</span>'
+    if ". " in escaped:
+        head, tail = escaped.split(". ", 1)
+        return f'<strong>{head}.</strong> <span class="insight-detail">{tail}</span>'
+    return escaped
+
+
+def lineup_table(
+    lineups: pd.DataFrame,
+    numbers: dict[str, str],
+    with_names: bool = False,
+    top: int = TOP_LINEUPS,
+) -> str:
     # Se eligen los más usados (más muestra) y esos se ordenan de mejor a peor.
-    lineups = best_first(lineups.head(TOP_LINEUPS))
-    lineups.index = [
-        "-".join(sorted((numbers.get(p, "?") for p in lineup.split(" | ")), key=_dorsal_key))
-        for lineup in lineups.index
-    ]
+    lineups = best_first(lineups.head(top))
+    if with_names:
+        lineups.index = [
+            " · ".join(
+                f"{numbers.get(p, '?')} {_surname(p)}"
+                for p in sorted(lineup.split(" | "), key=lambda x: _dorsal_key(numbers.get(x, "?")))
+            )
+            for lineup in lineups.index
+        ]
+    else:
+        lineups.index = [
+            "-".join(sorted((numbers.get(p, "?") for p in lineup.split(" | ")), key=_dorsal_key))
+            for lineup in lineups.index
+        ]
     return table(lineups[LINEUP_COLUMNS].rename(columns={"PTS_opp": "PTS rival"}), "Quinteto")
 
 
@@ -436,6 +469,13 @@ def season_page(matches, tables, stints, team_name, upcoming) -> dict:
         }
         for column, term, detail in KPIS
     ]
+    clutch = clutch_summary(tables["clutch"], team_name)
+    if not clutch.empty:
+        clutch.index = short_labels(clutch.index)
+    clutch_wins, clutch_losses = clutch_record(tables["clutch_games"], team_name)
+    links = connections(tables["baskets"], team_name, top=5)
+    if not links.empty:
+        links = links.assign(Pasa=short_labels(links["Pasa"]), Anota=short_labels(links["Anota"]))
     return {
         **quarters_and_origins(tables, team_name),
         "kpis": kpis,
@@ -475,6 +515,10 @@ def season_page(matches, tables, stints, team_name, upcoming) -> dict:
         "trios": combo_table(stints, 3),
         "garbage": number(round(garbage_minutes(stints), 1)),
         "league_rows": league_rows,
+        "clutch": table(clutch, "Jugador") if not clutch.empty else "",
+        "clutch_record": f"{clutch_wins}-{clutch_losses}",
+        "clutch_games": clutch_wins + clutch_losses,
+        "connections": table(links.set_index("Pasa"), "Pasa") if not links.empty else "",
     }
 
 
@@ -747,6 +791,25 @@ def preview_page(rival, tables, stints, league, average, team_name, upcoming, st
     ]
     rotation = rotation_section(rival, tables, stints)
     similar = most_similar(tables["features"], rival, team_name, list(key.index[:5]))
+    clutch = clutch_summary(tables["clutch"], rival)
+    if not clutch.empty:
+        clutch.index = short_labels(clutch.index)
+    clutch_wins, clutch_losses = clutch_record(tables["clutch_games"], rival)
+    links = connections(tables["baskets"], rival, top=3)
+    if not links.empty:
+        links = links.assign(Pasa=short_labels(links["Pasa"]), Anota=short_labels(links["Anota"]))
+    expected_pace = (float(league.loc[team_name, "RITMO"]) + float(league.loc[rival, "RITMO"])) / 2
+    league_pace = float(average["RITMO"])
+    if expected_pace >= league_pace + 2:
+        pace_tag = "partido rápido"
+    elif expected_pace <= league_pace - 2:
+        pace_tag = "partido lento"
+    else:
+        pace_tag = "ritmo medio"
+    pace_scenario = (
+        f"Ritmo esperado: ~{number(round(expected_pace))} posesiones "
+        f"({pace_tag}; media de la liga {number(round(league_pace))})."
+    )
     prediction = None
     if match is not None:
         result = forecast(tables["teams"], league["RITMO"], match["local"], match["visitor"])
@@ -801,6 +864,12 @@ def preview_page(rival, tables, stints, league, average, team_name, upcoming, st
         "own_out": unavailable(staff, team_name),
         "rival_games": int(league.loc[rival, "PJ"]),
         "own_games": int(league.loc[team_name, "PJ"]),
+        "pace_scenario": pace_scenario,
+        "clutch": table(clutch.head(4), "Jugador") if not clutch.empty else "",
+        "clutch_record": f"{clutch_wins}-{clutch_losses}",
+        "clutch_games": clutch_wins + clutch_losses,
+        "connections": table(links.set_index("Pasa"), "Pasa") if not links.empty else "",
+        "lineups": lineup_table(lineup_summary(stints), numbers, with_names=True, top=5),
     }
 
 
@@ -963,6 +1032,7 @@ def build_site(
     }
 
     env = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=select_autoescape())
+    env.filters["format_insight"] = format_insight
     next_rival = next_rival_of(upcoming, team_name)
     common = {
         "next_preview": f"previas/{slug(next_rival)}.html" if next_rival else None,
