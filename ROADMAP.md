@@ -33,3 +33,25 @@ Evolución planificada sobre la base de `leioa-sbt-stats`, priorizando impacto r
 - [x] **Soporte multi-equipo / multi-categoría:** parametrizar `GROUP_ID` y `TEAM_NAME` en configuración para generar webs para otros equipos del club y panel transversal de Dirección Deportiva.
 - [x] **Scouting de captación (fin de temporada):** buscador/ranking de jugadores de la liga filtrable por perfil, eficiencia encogida, volumen de tiro y progresión.
 - [x] **Capa pública separada para comunicación:** tarjetas visuales exportables (resumen pospartido, mapa de tiro destacado) separadas de la capa privada táctica.
+
+---
+
+## Lavado de cara UX/UI y Usabilidad (Móvil + Escritorio)
+
+### Fase UX-1 · Sistema de Diseño Neutro, Modo Oscuro y Emblema de Club
+- [x] Paleta neutra profesional (pizarra/azul cobalto) con escala semántica clara y soporte completo de **Modo Oscuro** ("Modo Sala de Vídeo").
+- [x] Emblema geométrico aséptico en cabecera como espacio natural para el escudo del club.
+- [x] Rediseño de tarjetas KPI, botones y corrección de contraste WCAG AA.
+
+### Fase UX-2 · Navegación Dual y Buscador Rápido
+- [ ] Barra inferior fija en móvil (*thumb-first*) con menú "Más", cabecera `sticky` y layout amplio con índice lateral fijo (*scroll-spy*) en escritorio.
+- [ ] Buscador rápido global (`search.json`, `Ctrl+K` / lupa) para saltar a equipos, previas, jugadores o partidos.
+
+### Fase UX-3 · Tablas Inteligentes e Interactividad
+- [ ] Ordenación por columnas (`tables.js`) con soporte numérico español, mapa de calor sutil por columna y filtros rápidos.
+
+### Fase UX-4 · Visualización de Datos Nivel Pro
+- [ ] Cancha de zonas caliente/fría con selector `Zonas | Puntos`, barras de percentil de liga y timeline bipolar de partido con sombreado de parciales.
+
+### Fase UX-5 · Experiencia Táctica "Lista para Pista"
+- [ ] Previa en formato *Bento*, botón **«Copiar para WhatsApp»** en Hoja de Vestuario y póster visual en Tarjeta Pública.
