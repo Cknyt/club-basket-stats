@@ -6,11 +6,36 @@
     <h1>Partidos</h1>
     <p class="hint">{{ wins }} victorias y {{ losses }} derrotas. Toca un partido para ver su página: claves, marcador, la previa frente a lo que pasó y los box score.</p>
   </div>
+  <div class="sorter" role="group" aria-label="Filtrar partidos">
+    <button type="button" data-gfilter="all" aria-pressed="true">Todos</button>
+    <button type="button" data-gfilter="win" aria-pressed="false">Victorias</button>
+    <button type="button" data-gfilter="loss" aria-pressed="false">Derrotas</button>
+    <button type="button" data-gfilter="home" aria-pressed="false">Casa</button>
+    <button type="button" data-gfilter="away" aria-pressed="false">Fuera</button>
+  </div>
 </div>
 <section class="plain" id="lista">
   <div class="game-grid">
   {% for g in games | reverse %}{% include "game_card.html.j2" %}{% endfor %}
   </div>
 </section>
+<script>
+(function () {
+  var btns = document.querySelectorAll('[data-gfilter]');
+  var cards = document.querySelectorAll('#lista .game');
+  btns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var f = btn.getAttribute('data-gfilter');
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      cards.forEach(function (c) {
+        var win = c.getAttribute('data-win') === '1';
+        var home = c.getAttribute('data-home') === '1';
+        var show = f === 'all' || (f === 'win' && win) || (f === 'loss' && !win) || (f === 'home' && home) || (f === 'away' && !home);
+        c.style.display = show ? '' : 'none';
+      });
+    });
+  });
+})();
+</script>
 {% include "glossary.html.j2" %}
 {% endblock %}

@@ -438,3 +438,14 @@ def test_ux2_navigation_and_search_index(site):
     index = (out / "index.html").read_text(encoding="utf-8")
     assert 'class="bottom-nav no-print"' in index
     assert 'id="search-modal"' in index
+
+
+def test_ux3_smart_tables_and_filters(site):
+    out, _ = site
+    assert (out / "tables.js").exists()
+    index = (out / "index.html").read_text(encoding="utf-8")
+    assert "tables.js?v=" in index
+    scouting = (out / "captacion.html").read_text(encoding="utf-8")
+    assert 'id="scouting-filter"' in scouting
+    games = (out / "partidos.html").read_text(encoding="utf-8")
+    assert 'data-gfilter="win"' in games
