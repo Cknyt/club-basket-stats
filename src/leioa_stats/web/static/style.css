@@ -462,6 +462,12 @@ footer { color: var(--muted); font-size: 0.8rem; text-align: center; padding: 0 
 .key-list { margin: 0; padding-left: 20px; }
 .key-list li { margin: 6px 0; }
 .insight-detail { color: var(--muted); }
+.locker-list { list-style: none; padding: 0; margin: 0; }
+.locker-list li { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.locker-num { font-family: "Barlow Condensed", sans-serif; font-weight: 700; min-width: 2.2rem; color: var(--accent); }
+.locker-cue { color: var(--muted); }
+.player-evolution { margin: 8px 0 4px; padding-left: 16px; font-size: 0.85rem; color: var(--muted); }
+.player-evolution li { margin: 2px 0; }
 .two-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
 .two-columns > section { min-width: 0; }
 .big-number { font-family: "Barlow Condensed", sans-serif; font-size: 2.4rem; font-weight: 700; margin: 4px 0; }
