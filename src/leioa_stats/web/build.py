@@ -82,9 +82,11 @@ from leioa_stats.metrics.rotation import (
     missed_last_game,
     starters,
 )
+from leioa_stats.metrics.runs import key_runs
 from leioa_stats.metrics.seasons import TEAM_METRICS, returning_players, team_seasons
 from leioa_stats.metrics.shots import add_zones, zone_summary
 from leioa_stats.metrics.similarity import most_similar, player_features
+from leioa_stats.metrics.splits import away_absences, home_away_split, recent_role_changes
 from leioa_stats.metrics.turnovers import live_share, turnover_profiles, turnover_rows
 from leioa_stats.parse import RAW_DIR, build_tables, iter_matches
 from leioa_stats.staff import describe_player, load_staff, unavailable
@@ -361,9 +363,20 @@ def match_page(match, stats, moves, tables, stints, team_name) -> dict:
         sign * (int(local) - int(visitor))
         for local, visitor in (m["score"].split("-") for m in moves if m["idMove"] in POINTS)
     ]
+    runs = [
+        {
+            **r,
+            "lineup_text": " · ".join(
+                f"{numbers.get(p, '?')} {_surname(p)}"
+                for p in sorted(r["lineup"], key=lambda x: _dorsal_key(numbers.get(x, "?")))
+            ),
+        }
+        for r in key_runs(stats, moves, match_stints, team_name)
+    ]
     return {
         "review": match_review(match, tables, team_name, rival, own_game, shots),
         "keys": match_insights(own_game, score_diffs, team_name, rival),
+        "runs": runs,
         "match": match,
         "title": match_title(match),
         "date": match_date(match),
@@ -735,6 +748,21 @@ def _matchup_item(m, own_name, rival_name) -> dict:
     return {"text": describe(m, own_name, rival_name), "confidence": m.confidence}
 
 
+def _format_away_absences(players: pd.DataFrame, team: str) -> list[str]:
+    return [
+        f"{display_name(item['player'])} ({item['away_played']}/{item['away_games']} fuera)"
+        for item in away_absences(players, team)
+    ]
+
+
+def _format_role_changes(players: pd.DataFrame, team: str) -> list[str]:
+    return [
+        f"{display_name(c['player'])} ({c['direction']} de {number(c['min_prior'])} a "
+        f"{number(c['min_recent'])} min, {number(c['fga_prior'])}→{number(c['fga_recent'])} tiros)"
+        for c in recent_role_changes(players, team)
+    ]
+
+
 def preview_page(rival, tables, stints, league, average, team_name, upcoming, staff) -> dict:
     """Informe prepartido contra un rival: claves, a quién parar, rotación e ideas."""
     own_name, rival_name = display_name(team_name), display_name(rival)
@@ -829,6 +857,8 @@ def preview_page(rival, tables, stints, league, average, team_name, upcoming, st
             "errores del modelo en los partidos jugados, con un mínimo de 11 puntos. Con pocos "
             "partidos es muy orientativo.",
         }
+    away_miss = _format_away_absences(players, rival)
+    role_changes = _format_role_changes(players, rival)
     return {
         "similar": similar,
         "similar_method": "Por su papel en el equipo, no por su acierto: uso, reparto de "
@@ -870,6 +900,8 @@ def preview_page(rival, tables, stints, league, average, team_name, upcoming, st
         "clutch_games": clutch_wins + clutch_losses,
         "connections": table(links.set_index("Pasa"), "Pasa") if not links.empty else "",
         "lineups": lineup_table(lineup_summary(stints), numbers, with_names=True, top=5),
+        "away_absences": away_miss if (match is None or match["local"] == team_name) else [],
+        "role_changes": role_changes,
     }
 
 
@@ -937,10 +969,16 @@ def team_page(team_name, all_matches, tables, stints, league, average, own_team)
                 "link": f"../partidos/{match['id']}.html" if involves(match, own_team) else None,
             }
         )
+    ha_split = home_away_split(tables["teams"], team_name)
+    away_miss = _format_away_absences(players, team_name)
+    role_changes = _format_role_changes(players, team_name)
     return {
         **quarters_and_origins(tables, team_name),
         **rotation_section(team_name, tables, stints),
         **ball_section(team_name, tables),
+        "home_away": table(ha_split, "Pista") if not ha_split.empty else "",
+        "away_absences": away_miss,
+        "role_changes": role_changes,
         "insights": insights,
         "name": display_name(team_name),
         "slug": slug(team_name),
