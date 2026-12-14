@@ -984,7 +984,7 @@ def preview_page(rival, tables, stints, league, average, team_name, upcoming, st
         for idea in insights.ideas:
             if len(locker_rules) >= 3:
                 break
-            locker_rules.append(_plain_rule(idea["text"]))
+            locker_rules.append(_plain_rule(idea.text))
     return {
         "similar": similar,
         "similar_method": "Por su papel en el equipo, no por su acierto: uso, reparto de "
