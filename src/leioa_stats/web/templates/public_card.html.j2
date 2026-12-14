@@ -1,0 +1,23 @@
+{% extends "base.html.j2" %}
+{% block title %}Resumen público · {{ title }}{% endblock %}
+{% block content %}
+<p class="back no-print"><a href="../partidos/{{ match.id }}.html">← Crónica técnica</a></p>
+<section class="hero">
+  <p class="meta">Resumen pospartido · Jornada {{ match.round }} · {{ date }}</p>
+  <h1>{{ title }}</h1>
+  <div class="table-wrap">{{ quarters | safe }}</div>
+  <button type="button" class="print-button no-print" data-print hidden>Imprimir / guardar PDF</button>
+</section>
+
+{% if leaders %}
+<section id="lideres">
+  <h2>Líderes de {{ team_name }}</h2>
+  <div class="table-wrap">{{ leaders | safe }}</div>
+</section>
+{% endif %}
+
+<section id="tiros-publico">
+  <h2>Mapa de tiros · {{ team_name }}</h2>
+  <div class="chart">{{ shots | safe }}</div>
+</section>
+{% endblock %}

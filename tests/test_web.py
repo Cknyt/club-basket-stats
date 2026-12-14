@@ -55,7 +55,9 @@ def test_build_site_creates_pages(site):
         out / "jugadores.html",
         out / "temporadas.html",
         out / "comparativa.html",
+        out / "captacion.html",
         out / "partidos" / "99138.html",
+        out / "comunicacion" / "ultimo-partido.html",
         out / "previas" / "easo-basket.html",
         out / "previas" / "easo-basket-vestuario.html",
         out / "equipos" / "leioa-sbt.html",
@@ -405,3 +407,14 @@ def test_locker_room_sheet_and_player_evolution(site):
     players_html = (out / "jugadores.html").read_text(encoding="utf-8")
     assert "player-evolution" in players_html
     assert "Pérdidas:" in players_html
+
+
+def test_scouting_and_public_card(site):
+    out, _ = site
+    scouting = (out / "captacion.html").read_text(encoding="utf-8")
+    assert "Explorador de jugadores de la liga" in scouting
+    assert "Exterior" in scouting
+    public = (out / "comunicacion" / "ultimo-partido.html").read_text(encoding="utf-8")
+    assert "Resumen pospartido" in public
+    assert "Líderes de Leioa SBT" in public
+    assert "Parciales clave" not in public

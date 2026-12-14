@@ -30,6 +30,6 @@ Evolución planificada sobre la base de `leioa-sbt-stats`, priorizando impacto r
 - [x] **Refinamiento y backtesting:** backtest *out-of-sample* sobre `2138` y `2511`, excluir 1.ª vuelta en cruces de 2.ª vuelta y calcular continuidad de plantilla al inicio de temporada.
 
 ## Fase 4 · Escala de club y Dirección Deportiva
-- [ ] **Soporte multi-equipo / multi-categoría:** parametrizar `GROUP_ID` y `TEAM_NAME` en configuración para generar webs para otros equipos del club y panel transversal de Dirección Deportiva.
-- [ ] **Scouting de captación (fin de temporada):** buscador/ranking de jugadores de la liga filtrable por perfil, eficiencia encogida, volumen de tiro y progresión.
-- [ ] **Capa pública separada para comunicación:** tarjetas visuales exportables (resumen pospartido, mapa de tiro destacado) separadas de la capa privada táctica.
+- [x] **Soporte multi-equipo / multi-categoría:** parametrizar `GROUP_ID` y `TEAM_NAME` en configuración para generar webs para otros equipos del club y panel transversal de Dirección Deportiva.
+- [x] **Scouting de captación (fin de temporada):** buscador/ranking de jugadores de la liga filtrable por perfil, eficiencia encogida, volumen de tiro y progresión.
+- [x] **Capa pública separada para comunicación:** tarjetas visuales exportables (resumen pospartido, mapa de tiro destacado) separadas de la capa privada táctica.
