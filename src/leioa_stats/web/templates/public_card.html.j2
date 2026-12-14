@@ -2,9 +2,9 @@
 {% block title %}Resumen público · {{ title }}{% endblock %}
 {% block content %}
 <p class="back no-print"><a href="../partidos/{{ match.id }}.html">← Crónica técnica</a></p>
-<section class="hero">
-  <p class="meta">Resumen pospartido · Jornada {{ match.round }} · {{ date }}</p>
-  <h1>{{ title }}</h1>
+<section class="poster-hero">
+  <p class="eyebrow">Resumen pospartido · Jornada {{ match.round }} · {{ date }}</p>
+  <h1>{{ match.local | title }} <span class="poster-score">{{ match.local_score }} – {{ match.visitor_score }}</span> {{ match.visitor | title }}</h1>
   <div class="table-wrap">{{ quarters | safe }}</div>
   <button type="button" class="print-button no-print" data-print hidden>Imprimir / guardar PDF</button>
 </section>

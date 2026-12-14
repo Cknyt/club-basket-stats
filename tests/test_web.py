@@ -458,3 +458,13 @@ def test_ux4_zone_court_and_percentile_bars(site):
     assert 'data-shot-view="zones"' in index
     team = (out / "equipos" / "easo-basket.html").read_text(encoding="utf-8")
     assert 'class="pct-bars"' in team
+
+
+def test_ux5_whatsapp_bento_and_poster(site):
+    out, _ = site
+    locker = (out / "previas" / "easo-basket-vestuario.html").read_text(encoding="utf-8")
+    assert 'id="copy-whatsapp"' in locker
+    preview = (out / "previas" / "easo-basket.html").read_text(encoding="utf-8")
+    assert 'class="bento-top"' in preview
+    public = (out / "comunicacion" / "ultimo-partido.html").read_text(encoding="utf-8")
+    assert 'class="poster-hero"' in public
