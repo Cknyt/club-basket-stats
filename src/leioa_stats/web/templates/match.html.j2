@@ -2,7 +2,7 @@
 {% from "macros.html.j2" import fold, how %}
 {% block title %}J{{ match.round }} · {{ title }}{% endblock %}
 {% block content %}
-<p class="back"><a href="{{ root }}partidos.html">← Partidos</a></p>
+<p class="back"><a href="{{ root }}partidos.html">← Partidos</a>{% if is_latest %} · <a href="{{ root }}comunicacion/ultimo-partido.html">Tarjeta pública (redes / familias) →</a>{% endif %}</p>
 <section class="hero">
   <p class="meta">Jornada {{ match.round }} · {{ date }}</p>
   <h1>{{ title }}</h1>

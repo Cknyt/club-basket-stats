@@ -85,6 +85,7 @@ from leioa_stats.metrics.rotation import (
     starters,
 )
 from leioa_stats.metrics.runs import key_runs
+from leioa_stats.metrics.scouting import league_player_explorer
 from leioa_stats.metrics.seasons import TEAM_METRICS, returning_players, team_seasons
 from leioa_stats.metrics.shots import add_zones, shot_quality_summary, side_asymmetry, zone_summary
 from leioa_stats.metrics.similarity import most_similar, player_features
@@ -396,6 +397,12 @@ def match_page(match, stats, moves, tables, stints, team_name) -> dict:
         "lineups": lineup_table(lineup_summary(match_stints), numbers),
         "legend": legend(numbers),
         "issues": [i for i in issues if i.severity != "info"],
+        "leaders": table(
+            box_score(players[players["team"] == team_name])
+            .sort_values("PTS", ascending=False)
+            .head(3)[["PTS", "RT", "AS", "VAL"]],
+            "Jugador",
+        ),
     }
 
 
@@ -1216,6 +1223,7 @@ def build_site(
     (out_dir / "partidos").mkdir(parents=True)
     (out_dir / "equipos").mkdir()
     (out_dir / "previas").mkdir()
+    (out_dir / "comunicacion").mkdir()
     static_files = (
         "style.css",
         "glossary.js",
@@ -1273,15 +1281,39 @@ def build_site(
         active="league",
         **comparison_page(tables, team_name, upcoming),
     )
+    min_scouting_min = 60 if tables["players"].groupby("player")["MIN"].sum().max() >= 60 else 0
+    scouting_df = league_player_explorer(tables, min_minutes=min_scouting_min)
+    render(
+        out_dir / "captacion.html",
+        "scouting.html.j2",
+        "",
+        active="league",
+        table=table(scouting_df, "Jugador") if not scouting_df.empty else "",
+        min_minutes=min_scouting_min,
+        n_players=len(scouting_df),
+    )
+    latest_id = own_matches[-1][0]["id"] if own_matches else None
     for match, stats, moves in own_matches:
+        ctx = match_page(match, stats, moves, tables, stints[team_name], team_name)
+        is_latest = match["id"] == latest_id
         render(
             out_dir / "partidos" / f"{match['id']}.html",
             "match.html.j2",
             "../",
             active="games",
             charts=True,
-            **match_page(match, stats, moves, tables, stints[team_name], team_name),
+            is_latest=is_latest,
+            **ctx,
         )
+        if is_latest:
+            render(
+                out_dir / "comunicacion" / "ultimo-partido.html",
+                "public_card.html.j2",
+                "../",
+                active=None,
+                charts=True,
+                **ctx,
+            )
     staff = load_staff()
     league_players = sorted({display_name(p) for p in tables["players"]["player"]})
     for rival in league.index:

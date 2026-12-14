@@ -12,6 +12,7 @@ Pasos:
    data/raw/matches/<idPartido>/. Si ya están descargados, no los vuelve a pedir.
 """
 
+import argparse
 import base64
 import json
 import re
@@ -185,17 +186,22 @@ def download_match(
     return True
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description="Descarga partidos de basketbasko.com.")
+    parser.add_argument("--group", type=int, default=GROUP_ID, help="ID del grupo")
+    parser.add_argument("--team", default=TEAM_NAME, help="Nombre del equipo")
+    parser.add_argument("--raw-dir", type=Path, default=RAW_DIR, help="Carpeta de salida")
+    args = parser.parse_args(argv)
     downloader = Downloader()
-    matches, upcoming = fetch_league(downloader, GROUP_ID, TEAM_NAME)
-    RAW_DIR.mkdir(parents=True, exist_ok=True)
+    matches, upcoming = fetch_league(downloader, args.group, args.team)
+    args.raw_dir.mkdir(parents=True, exist_ok=True)
     for name, data in (("matches", matches), ("upcoming", upcoming)):
-        (RAW_DIR / f"{name}.json").write_text(
+        (args.raw_dir / f"{name}.json").write_text(
             json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
         )
     print(f"{len(matches)} partidos jugados en la liga:")
     for match in matches:
-        new = download_match(downloader, match, RAW_DIR)
+        new = download_match(downloader, match, args.raw_dir)
         status = "descargado" if new else "ya estaba"
         print(
             f"  J{match['round']:>2} {match['local']} {match['local_score']}-"

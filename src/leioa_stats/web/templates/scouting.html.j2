@@ -1,0 +1,38 @@
+{% extends "base.html.j2" %}
+{% block title %}Captación · {{ team_name }}{% endblock %}
+{% block content %}
+<p class="back"><a href="liga.html">← Liga</a></p>
+<div class="page-head">
+  <div>
+    <h1>Explorador de jugadores de la liga</h1>
+    <p class="hint">Jugadores con {{ min_minutes }} minutos o más en la temporada ({{ n_players }} jugadores). Útil para seguimiento de perfiles y captación.</p>
+  </div>
+  <div class="sorter" role="group" aria-label="Filtrar por perfil">
+    <span>Perfil</span>
+    <button type="button" data-profile="Todos" aria-pressed="true">Todos</button>
+    <button type="button" data-profile="Exterior" aria-pressed="false">Exterior</button>
+    <button type="button" data-profile="Mixto" aria-pressed="false">Mixto</button>
+    <button type="button" data-profile="Interior" aria-pressed="false">Interior</button>
+  </div>
+</div>
+
+<div class="table-wrap" id="scouting-table">{{ table | safe }}</div>
+
+<script>
+(function () {
+  var buttons = document.querySelectorAll('[data-profile]');
+  var rows = document.querySelectorAll('#scouting-table tbody tr');
+  buttons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = btn.getAttribute('data-profile');
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      rows.forEach(function (tr) {
+        var cells = tr.querySelectorAll('td');
+        var perfil = cells.length ? cells[cells.length - 1].textContent.trim() : '';
+        tr.style.display = (target === 'Todos' || perfil === target) ? '' : 'none';
+      });
+    });
+  });
+})();
+</script>
+{% endblock %}
