@@ -1,0 +1,35 @@
+# Hoja de ruta · Club Basket Stats
+
+Evolución planificada sobre la base de `leioa-sbt-stats`, priorizando impacto real para el cuerpo técnico, rigor estadístico (validando con las temporadas históricas `2138` y `2511`) y entregas incrementales por Pull Request.
+
+---
+
+## Fase 0 · Puesta a punto (Mantenimiento)
+- [x] Configurar `.github/workflows/publish.yml` para publicar en **GitHub Pages**.
+- [x] Completar etiquetas de rutas en `src/leioa_stats/web/php/comun.php` (`partidos.html`, `liga.html`, `temporadas.html`, `/previas/<slug>.html`).
+- [x] Sincronizar `README.md` (menú de 6 páginas y estado actual) y crear `ROADMAP.md`.
+
+## Fase 1 · Máximo valor inmediato para el entrenador (Quick wins)
+- [ ] **Previa más accionable (`preview.html.j2`):**
+  - Incorporar del rival quién se juega los tiros en finales apretados (*clutch*) y sus top 3 conexiones de pase.
+  - Mostrar `dorsal · apellido` en los quintetos rivales en lugar de solo dorsales.
+  - Separar visualmente la consigna táctica en negrita del respaldo numérico.
+  - Pasar el pronóstico de marcador a bloque secundario/plegable y destacar el escenario de ritmo esperado.
+- [ ] **Autoscouting directo desde portada (`season.html.j2`):** enlazar o mostrar rotación, mapa de minutos, conexiones, faltas y *clutch* del propio equipo desde Resumen.
+- [ ] **Split Casa / Fuera y tendencia reciente (últimas 3 jornadas):** rendimiento local vs. visitante, disponibilidad en desplazamientos y alertas de cambio de rol reciente.
+- [ ] **Pospartido con «Parciales clave» y guía de vídeo (`match.html.j2`):** detectar los 2-3 mayores parciales a favor y en contra con cuarto, minuto, quinteto y pérdidas/rebotes.
+
+## Fase 2 · Contenido para el vestuario y el jugador
+- [ ] **«Hoja de vestuario» (1 página para jugadores):** vista minimalista, móvil e imprimible derivada de la previa (3 claves colectivas + ficha de 1 línea de los 7-8 rivales principales, sin jerga estadística).
+- [ ] **Ficha individual de evolución del jugador:** bloque/vista por jugador propio con evolución de mapa de tiros, pérdidas a balón vivo vs. otras, faltas tempranas y comparación interanual.
+
+## Fase 3 · Salto analítico profesional (PBP profundo + validación histórica)
+- [ ] **Posesiones reales desde PBP y separación *Estático vs. Transición*:** reconstruir posesiones exactas desde `moves.json`, calibrar `FT_FACTOR`, separar *Half-Court* vs. *Early Offense* y medir la primera posesión tras tiempo muerto (ATO).
+- [ ] **Modelo de Calidad de Tiro (`xEFG%`) y asimetría izquierda/derecha:** referencia espacial con el histórico para separar selección (`xEFG%`) de ejecución (`eFG% − xEFG%`).
+- [ ] **Descomposición del `On/Off` por Four Factors + creación real:** impacto en `RO%`, `RD%`, `PER%`, ritmo y `AST%` / `AS/PER`.
+- [ ] **Refinamiento y backtesting:** backtest *out-of-sample* sobre `2138` y `2511`, excluir 1.ª vuelta en cruces de 2.ª vuelta y calcular continuidad de plantilla al inicio de temporada.
+
+## Fase 4 · Escala de club y Dirección Deportiva
+- [ ] **Soporte multi-equipo / multi-categoría:** parametrizar `GROUP_ID` y `TEAM_NAME` en configuración para generar webs para otros equipos del club y panel transversal de Dirección Deportiva.
+- [ ] **Scouting de captación (fin de temporada):** buscador/ranking de jugadores de la liga filtrable por perfil, eficiencia encogida, volumen de tiro y progresión.
+- [ ] **Capa pública separada para comunicación:** tarjetas visuales exportables (resumen pospartido, mapa de tiro destacado) separadas de la capa privada táctica.

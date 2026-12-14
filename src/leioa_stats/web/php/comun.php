@@ -14,6 +14,9 @@ const VISIT_GAP = 30 * 60;   // Más de 30 minutos sin actividad: empieza otra v
 const PAGES = [
     'index.html' => 'Resumen',
     'jugadores.html' => 'Jugadores',
+    'partidos.html' => 'Partidos',
+    'temporadas.html' => 'Temporadas',
+    'liga.html' => 'Liga',
     'comparativa.html' => 'Comparativa',
 ];
 const SECTIONS = [
@@ -74,6 +77,8 @@ function page_label(string $path): string
         $label = "Partido $m[1]";
     } elseif (preg_match('#/equipos/([\w-]+)\.html$#', $path, $m)) {
         $label = 'Equipo ' . str_replace('-', ' ', $m[1]);
+    } elseif (preg_match('#/previas/([\w-]+)\.html$#', $path, $m)) {
+        $label = 'Previa ' . str_replace('-', ' ', $m[1]);
     } else {
         $file = basename($path);
         $label = PAGES[$file === '' || strpos($file, '.') === false ?'index.html' : $file] ?? $file;
