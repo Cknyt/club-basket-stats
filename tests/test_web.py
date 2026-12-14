@@ -376,3 +376,20 @@ def test_htaccess_makes_pages_revalidate(site):
     htaccess = (out / ".htaccess").read_text(encoding="utf-8")
     assert 'Header set Cache-Control "no-cache"' in htaccess
     assert '<FilesMatch "\\.html$">' in htaccess
+
+
+def test_preview_actionable_details_and_autoscouting(site):
+    out, _ = site
+    preview_html = (out / "previas" / "easo-basket.html").read_text(encoding="utf-8")
+    assert "Ritmo esperado:" in preview_html
+    assert "Sus 5 quintetos más usados" in preview_html
+    assert "Sus 3 conexiones más frecuentes" in preview_html
+    index_html = (out / "index.html").read_text(encoding="utf-8")
+    assert 'href="equipos/leioa-sbt.html"' in index_html
+    assert "Conexiones y finales apretados" in index_html
+
+
+def test_format_insight_separates_headline_from_detail():
+    formatted = build.format_insight("Hacer daño con el tiro: 52 % frente a 45 %.")
+    assert "<strong>Hacer daño con el tiro:</strong>" in formatted
+    assert '<span class="insight-detail">52 % frente a 45 %.</span>' in formatted
