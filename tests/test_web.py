@@ -449,3 +449,12 @@ def test_ux3_smart_tables_and_filters(site):
     assert 'id="scouting-filter"' in scouting
     games = (out / "partidos.html").read_text(encoding="utf-8")
     assert 'data-gfilter="win"' in games
+
+
+def test_ux4_zone_court_and_percentile_bars(site):
+    out, _ = site
+    index = (out / "index.html").read_text(encoding="utf-8")
+    assert 'class="zone-court"' in index
+    assert 'data-shot-view="zones"' in index
+    team = (out / "equipos" / "easo-basket.html").read_text(encoding="utf-8")
+    assert 'class="pct-bars"' in team

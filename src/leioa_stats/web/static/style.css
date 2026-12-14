@@ -669,6 +669,26 @@ details.how > p { margin: 4px 0 0; }
 #search-results a:hover, #search-results a:focus-visible { background: var(--tint); }
 #search-results small { color: var(--muted); font-size: 0.8rem; }
 
+/* Cancha de zonas SVG + selector + barras de percentil. */
+.zone-court { width: 100%; max-width: 380px; display: block; margin: 4px auto 8px; }
+.shot-tabs { display: flex; gap: 6px; margin: 6px 0 10px; }
+.shot-tabs button {
+  min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text); font: 600 0.85rem Barlow, system-ui, sans-serif; cursor: pointer;
+}
+.shot-tabs button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+.pct-bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 16px; margin: 12px 0 4px; }
+.pct-row { display: grid; grid-template-columns: 118px minmax(0, 1fr) 74px; gap: 8px; align-items: center; font-size: 0.85rem; }
+.pct-label { color: var(--muted); font-weight: 500; }
+.pct-track { position: relative; height: 10px; background: var(--card-alt); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.pct-fill { display: block; height: 100%; border-radius: 999px; }
+.pct-fill.good { background: var(--win); }
+.pct-fill.mid { background: var(--primary); }
+.pct-fill.bad { background: var(--bad); }
+.pct-mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 1.5px; background: var(--muted); opacity: 0.5; }
+.pct-val { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pct-val small { color: var(--muted); font-size: 0.75rem; }
+
 /* Tablas anchas en el móvil (page.js): primeras columnas y botón para ver todas. */
 table.compact th:nth-child(n+6), table.compact td:nth-child(n+6) { display: none; }
 table.compact th, table.compact td { padding-left: 6px; padding-right: 6px; }

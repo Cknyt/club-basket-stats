@@ -10,14 +10,16 @@ import pandas as pd
 import plotly.graph_objects as go
 
 from leioa_stats.metrics.lineups import elapsed_seconds
-from leioa_stats.metrics.shots import BASKET_X, COURT_LENGTH, COURT_WIDTH
+from leioa_stats.metrics.shots import BASKET_X, COURT_LENGTH, COURT_WIDTH, zone_summary
 from leioa_stats.validate import POINTS
 
-MADE_COLOR = "#1d4ed8"
+MADE_COLOR = "#15803d"
 MISSED_COLOR = "#64748b"
 LINE_COLOR = "#94a3b8"
 TEAM_COLOR = "#1d4ed8"
 RIVAL_COLOR = "#64748b"
+LEAD_COLOR = "#15803d"
+TRAIL_COLOR = "#dc2626"
 
 HALF_COURT = COURT_LENGTH / 2
 BASKET = (COURT_WIDTH / 2, BASKET_X / 100 * COURT_LENGTH)  # (7,5 m; 1,575 m)
@@ -115,14 +117,84 @@ def shot_chart(shots: pd.DataFrame, title: str = "", height: int = 520) -> go.Fi
         },
         legend={"orientation": "h", "y": -0.02},
         margin={"l": 5, "r": 5, "t": 40 if title else 5, "b": 5},
-        plot_bgcolor="#fbf7ef",
+        plot_bgcolor="rgba(148, 163, 184, 0.08)",
         paper_bgcolor="rgba(0,0,0,0)",
+        font={"color": "#64748b"},
         height=height,
     )
     return fig
 
 
-def score_timeline(stats: dict, moves: list[dict], team_name: str) -> go.Figure:
+def zone_court_svg(shots: pd.DataFrame, league_shots: pd.DataFrame | None = None) -> str:
+    """Cancha SVG de media pista coloreada por acierto de cada zona frente a la liga."""
+    if shots.empty:
+        return ""
+    own = zone_summary(shots)
+    ref = (
+        zone_summary(league_shots) if league_shots is not None and not league_shots.empty else None
+    )
+
+    def zone_style(zone_name: str) -> tuple[str, str, str]:
+        row = own.loc[zone_name]
+        tca, tcm = int(row["TCA"]), int(row["TCM"])
+        pct = row["%"]
+        if tca == 0 or pd.isna(pct):
+            return "rgba(148,163,184,0.12)", "–", "0/0"
+        base = ref.loc[zone_name, "%"] if ref is not None else 45.0
+        diff = float(pct) - (float(base) if pd.notna(base) else 45.0)
+        if diff >= 3.0:
+            fill = "rgba(21, 128, 61, 0.28)"
+        elif diff <= -3.0:
+            fill = "rgba(185, 28, 28, 0.24)"
+        else:
+            fill = "rgba(29, 78, 216, 0.16)"
+        return fill, f"{pct:.1f}".replace(".", ",") + " %", f"{tcm}/{tca}"
+
+    rim_fill, rim_pct, rim_vol = zone_style("Cerca del aro")
+    mid_fill, mid_pct, mid_vol = zone_style("Media distancia")
+    cor_fill, cor_pct, cor_vol = zone_style("Triple de esquina")
+    top_fill, top_pct, top_vol = zone_style("Triple frontal")
+
+    return (
+        '<svg class="zone-court" viewBox="0 0 300 280" role="img" '
+        'aria-label="Mapa de calor por zonas de tiro">'
+        # Fondo media cancha (15m x 14m escalado x20)
+        '<rect x="5" y="5" width="290" height="270" rx="6" fill="var(--card-alt)" '
+        'stroke="var(--border)" stroke-width="1.5"/>'
+        # Triple frontal (zona exterior superior)
+        f'<path d="M23,65 L23,275 L277,275 L277,65 A135,135 0 0,1 23,65 Z" fill="{top_fill}"/>'
+        # Triple de esquina (bandas laterales bajas)
+        f'<rect x="5" y="5" width="18" height="60" fill="{cor_fill}"/>'
+        f'<rect x="277" y="5" width="18" height="60" fill="{cor_fill}"/>'
+        # Media distancia (interior del arco fuera del aro)
+        f'<path d="M23,5 L277,5 L277,65 A135,135 0 0,1 23,65 Z" fill="{mid_fill}"/>'
+        # Cerca del aro
+        f'<circle cx="150" cy="36" r="60" fill="{rim_fill}"/>'
+        # Líneas FIBA
+        '<rect x="101" y="5" width="98" height="116" fill="none" stroke="var(--muted)" '
+        'stroke-width="1.2" opacity="0.7"/>'
+        '<path d="M23,5 L23,65 A135,135 0 0,0 277,65 L277,5" fill="none" '
+        'stroke="var(--muted)" stroke-width="1.5"/>'
+        '<circle cx="150" cy="36" r="5" fill="none" stroke="var(--warn)" stroke-width="2"/>'
+        # Etiquetas por zona
+        '<g text-anchor="middle" font-family="Barlow, sans-serif">'
+        f'<text x="150" y="70" font-size="13" font-weight="700" fill="var(--text)">{rim_pct}</text>'
+        f'<text x="150" y="84" font-size="10" fill="var(--muted)">Aro · {rim_vol}</text>'
+        '<text x="150" y="138" font-size="13" font-weight="700" '
+        f'fill="var(--text)">{mid_pct}</text>'
+        f'<text x="150" y="152" font-size="10" fill="var(--muted)">Media · {mid_vol}</text>'
+        '<text x="150" y="218" font-size="13" font-weight="700" '
+        f'fill="var(--text)">{top_pct}</text>'
+        f'<text x="150" y="232" font-size="10" fill="var(--muted)">Triple · {top_vol}</text>'
+        f'<text x="48" y="34" font-size="11" font-weight="700" fill="var(--text)">{cor_pct}</text>'
+        f'<text x="48" y="46" font-size="9" fill="var(--muted)">Esq. {cor_vol}</text>'
+        "</g></svg>"
+    )
+
+
+def score_timeline(
+    stats: dict, moves: list[dict], team_name: str, runs: list[dict] | None = None
+) -> go.Figure:
     """Diferencia en el marcador a lo largo del partido (positiva = gana el equipo)."""
     home = next(t for t in stats["teams"] if t["teamIdIntern"] == stats["localId"])
     sign = 1 if home["name"] == team_name else -1
@@ -135,20 +207,46 @@ def score_timeline(stats: dict, moves: list[dict], team_name: str) -> go.Figure:
         times.append(elapsed_seconds(move, durations) / 60)
         diffs.append(sign * (local - visitor))
         labels.append(move["score"])
-    fig = go.Figure(
+    pos_y = [max(0, d) for d in diffs]
+    neg_y = [min(0, d) for d in diffs]
+    fig = go.Figure()
+    fig.add_trace(
         go.Scatter(
             x=times,
-            y=diffs,
+            y=pos_y,
             mode="lines",
-            line={"shape": "hv", "color": TEAM_COLOR, "width": 2},
+            line={"shape": "hv", "color": LEAD_COLOR, "width": 2},
             fill="tozeroy",
+            fillcolor="rgba(21, 128, 61, 0.20)",
             customdata=labels,
             hovertemplate="Minuto %{x:.1f}<br>Marcador %{customdata}<extra></extra>",
+            name="Ventaja",
+        )
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=times,
+            y=neg_y,
+            mode="lines",
+            line={"shape": "hv", "color": TRAIL_COLOR, "width": 2},
+            fill="tozeroy",
+            fillcolor="rgba(220, 38, 38, 0.18)",
+            customdata=labels,
+            hovertemplate="Minuto %{x:.1f}<br>Marcador %{customdata}<extra></extra>",
+            name="Desventaja",
         )
     )
     quarter_ends = [sum(durations[: i + 1]) for i in range(len(durations) - 1)]
     for end in quarter_ends:
         fig.add_vline(x=end, line={"color": LINE_COLOR, "dash": "dot", "width": 1})
+    if runs:
+        for run in runs:
+            x0 = run["start_sec"] / 60
+            x1 = min(sum(durations), x0 + 3.0)
+            color = (
+                "rgba(21, 128, 61, 0.10)" if run["side"] == "favor" else "rgba(220, 38, 38, 0.10)"
+            )
+            fig.add_vrect(x0=x0, x1=x1, fillcolor=color, line_width=0)
     fig.add_hline(y=0, line={"color": LINE_COLOR, "width": 1})
     fig.update_layout(
         xaxis={"title": "Minuto", "range": [0, sum(durations)], "fixedrange": True},
@@ -156,6 +254,7 @@ def score_timeline(stats: dict, moves: list[dict], team_name: str) -> go.Figure:
         margin={"l": 50, "r": 10, "t": 10, "b": 40},
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
+        font={"color": "#64748b"},
         height=280,
         showlegend=False,
     )
