@@ -19,6 +19,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from leioa_stats.metrics.adjusted import forecast
 from leioa_stats.metrics.advanced import team_games
 from leioa_stats.metrics.confidence import league_spread
 from leioa_stats.metrics.insights import team_facts
@@ -55,6 +56,36 @@ def backtest(teams: pd.DataFrame, cut_round: int) -> pd.DataFrame:
     summary.columns = ["conclusiones", "% se mantiene"]
     summary["% se mantiene"] = (100 * summary["% se mantiene"]).round(1)
     return summary.reindex(["alta", "media", "sin conclusión"]).dropna()
+
+
+def backtest_forecast(teams: pd.DataFrame, start_round: int = 5) -> dict[str, float | int]:
+    """Evalúa fuera de muestra el modelo de pronóstico desde `start_round` hasta el final."""
+    rounds = sorted(teams["round"].unique())
+    errors: list[float] = []
+    hits: list[bool] = []
+    for rnd in rounds:
+        if rnd < start_round:
+            continue
+        prior = teams[teams["round"] < rnd]
+        if prior.empty:
+            continue
+        paces = league_table(prior)["RITMO"]
+        round_games = team_games(teams[teams["round"] == rnd])
+        home_games = round_games[round_games["home"]]
+        for _, g in home_games.iterrows():
+            if g["team"] not in prior["team"].values or g["opponent"] not in prior["team"].values:
+                continue
+            pred = forecast(prior, paces, g["team"], g["opponent"])
+            actual_margin = float(g["PTS"] - g["PTS_opp"])
+            errors.append(abs(pred.margin - actual_margin))
+            hits.append((pred.margin > 0) == (actual_margin > 0))
+    if not errors:
+        return {"partidos": 0, "MAE": float("nan"), "Acierto %": float("nan")}
+    return {
+        "partidos": len(errors),
+        "MAE": round(sum(errors) / len(errors), 2),
+        "Acierto %": round(100 * sum(hits) / len(hits), 1),
+    }
 
 
 def main() -> None:

@@ -200,6 +200,40 @@ def player_on_off(stints: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows).T.sort_values("MIN", ascending=False)
 
 
+def player_on_off_factors(stints: pd.DataFrame) -> pd.DataFrame:
+    """Diferencia en pista vs. banquillo sobre ritmo, pérdidas y rebote ofensivo."""
+    clean = without_garbage(stints)
+    clean_lineups = clean["lineup"].str.split(" | ", regex=False)
+    players = sorted({p for lineup in clean_lineups for p in lineup})
+    rows = {}
+    for player in players:
+        on = clean_lineups.apply(lambda ps, player=player: player in ps)
+        on_t = add_ratings(clean[on][SUM_COLUMNS].sum().to_frame().T).iloc[0]
+        off_t = add_ratings(clean[~on][SUM_COLUMNS].sum().to_frame().T).iloc[0]
+        if on_t["POSS"] < MIN_POSSESSIONS or off_t["POSS"] < MIN_POSSESSIONS:
+            continue
+        on_pace = 40 * on_t["POSS"] / max(on_t["MIN"], 1e-6)
+        off_pace = 40 * off_t["POSS"] / max(off_t["MIN"], 1e-6)
+        on_tov = 100 * on_t["PER"] / on_t["POSS"]
+        off_tov = 100 * off_t["PER"] / off_t["POSS"]
+        on_orb = 100 * on_t["RO"] / on_t["POSS"]
+        off_orb = 100 * off_t["RO"] / off_t["POSS"]
+        on_orb_opp = 100 * on_t["RO_opp"] / on_t["POSS"]
+        off_orb_opp = 100 * off_t["RO_opp"] / off_t["POSS"]
+        rows[player] = {
+            "MIN": on_t["MIN"],
+            "Ritmo dif.": round(on_pace - off_pace, 1),
+            "PER% dif.": round(on_tov - off_tov, 1),
+            "RO/100 dif.": round(on_orb - off_orb, 1),
+            "RO rival/100 dif.": round(on_orb_opp - off_orb_opp, 1),
+        }
+    if not rows:
+        return pd.DataFrame(
+            columns=["MIN", "Ritmo dif.", "PER% dif.", "RO/100 dif.", "RO rival/100 dif."]
+        )
+    return pd.DataFrame(rows).T.sort_values("MIN", ascending=False)
+
+
 def combination_summary(stints: pd.DataFrame, size: int = 2) -> pd.DataFrame:
     """Minutos, +/- y eficiencia de cada pareja (size=2) o trío (size=3) de jugadores."""
     complete = without_garbage(stints[stints["size"] == 5])

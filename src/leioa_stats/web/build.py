@@ -64,9 +64,11 @@ from leioa_stats.metrics.lineups import (
     garbage_minutes,
     lineup_summary,
     player_on_off,
+    player_on_off_factors,
     stint_rows,
 )
 from leioa_stats.metrics.origins import origin_rows, origin_summary
+from leioa_stats.metrics.possessions import possession_rows, possession_summary
 from leioa_stats.metrics.preview import (
     actual_values,
     describe,
@@ -84,7 +86,7 @@ from leioa_stats.metrics.rotation import (
 )
 from leioa_stats.metrics.runs import key_runs
 from leioa_stats.metrics.seasons import TEAM_METRICS, returning_players, team_seasons
-from leioa_stats.metrics.shots import add_zones, zone_summary
+from leioa_stats.metrics.shots import add_zones, shot_quality_summary, side_asymmetry, zone_summary
 from leioa_stats.metrics.similarity import most_similar, player_features
 from leioa_stats.metrics.splits import away_absences, home_away_split, recent_role_changes
 from leioa_stats.metrics.turnovers import live_share, turnover_profiles, turnover_rows
@@ -440,6 +442,13 @@ def season_page(matches, tables, stints, team_name, upcoming) -> dict:
     insights = insights_for(team_name, tables, league, league_average(tables["teams"]), full_season)
     on_off = player_on_off(stints)
     on_off.index = short_labels(on_off.index)
+    on_off_factors = player_on_off_factors(stints)
+    if not on_off_factors.empty:
+        on_off_factors.index = short_labels(on_off_factors.index)
+    pbp_poss = possession_summary(tables["possessions"], team_name)
+    shot_quality = shot_quality_summary(shots[shots["team"] == team_name], shots).to_frame().T
+    shot_quality.index = [display_name(team_name)]
+    sides = side_asymmetry(shots[shots["team"] == team_name])
     advanced = team_advanced(tables["teams"], team_name)
     advanced.columns = [display_name(c) for c in advanced.columns]
 
@@ -532,6 +541,10 @@ def season_page(matches, tables, stints, team_name, upcoming) -> dict:
         "clutch_record": f"{clutch_wins}-{clutch_losses}",
         "clutch_games": clutch_wins + clutch_losses,
         "connections": table(links.set_index("Pasa"), "Pasa") if not links.empty else "",
+        "on_off_factors": table(on_off_factors, "Jugador") if not on_off_factors.empty else "",
+        "pbp_possessions": table(pbp_poss, "Situación") if not pbp_poss.empty else "",
+        "shot_quality": table(shot_quality, "Equipo") if not shots.empty else "",
+        "side_split": table(sides, "Lado") if not sides.empty else "",
     }
 
 
@@ -1080,10 +1093,15 @@ def team_page(team_name, all_matches, tables, stints, league, average, own_team)
     ha_split = home_away_split(tables["teams"], team_name)
     away_miss = _format_away_absences(players, team_name)
     role_changes = _format_role_changes(players, team_name)
+    pbp_poss = possession_summary(tables["possessions"], team_name)
+    shot_quality = shot_quality_summary(team_shots, shots).to_frame().T
+    shot_quality.index = [display_name(team_name)]
     return {
         **quarters_and_origins(tables, team_name),
         **rotation_section(team_name, tables, stints),
         **ball_section(team_name, tables),
+        "pbp_possessions": table(pbp_poss, "Situación") if not pbp_poss.empty else "",
+        "shot_quality": table(shot_quality, "Equipo") if not team_shots.empty else "",
         "home_away": table(ha_split, "Pista") if not ha_split.empty else "",
         "away_absences": away_miss,
         "role_changes": role_changes,
@@ -1148,6 +1166,7 @@ def build_site(
     tables = build_tables(raw_dir)
     tables["shots"] = add_zones(tables["shots"])
     tables["origins"] = pd.DataFrame([row for m in all_matches for row in origin_rows(*m)])
+    tables["possessions"] = pd.DataFrame([row for m in all_matches for row in possession_rows(*m)])
     tables["turnovers"] = pd.DataFrame([row for m in all_matches for row in turnover_rows(*m)])
     tables["live_share"] = live_share(tables["turnovers"])
     tables["baskets"] = pd.DataFrame([row for m in all_matches for row in basket_rows(*m)])
