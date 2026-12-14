@@ -1,6 +1,6 @@
-# Leioa SBT Stats
+# Club Basket Stats
 
-Análisis estadístico de los partidos del **Leioa SBT** (senior masculino) a partir de los datos públicos que publica la Federación Vasca de Baloncesto en [basketbasko.com](https://basketbasko.com).
+Plataforma de análisis estadístico, *scouting* y comunicación para clubes de baloncesto a partir de los datos públicos de la Federación Vasca de Baloncesto en [basketbasko.com](https://basketbasko.com) (configurada actualmente sobre el **Leioa SBT**, senior masculino).
 
 ## Competición
 
@@ -52,6 +52,8 @@ Descarga las estadísticas y el jugada a jugada de todos los partidos ya jugados
 uv run python -m leioa_stats.download
 ```
 
+También admite otros grupos o equipos mediante `--group <id>`, `--team "<nombre>"` y `--raw-dir <ruta>` (y configuración multi-equipo opcional vía `club.json` en `club.py`).
+
 ## Validar los datos
 
 Comprueba, partido a partido, si el jugada a jugada cuadra con el box score: marcador, totales de cada estadística, tapones, minutos, mapa de tiros y quintetos en pista. Cada incidencia se clasifica como **error** (los datos se contradicen), **aviso** (probable error de anotación en la mesa) o **info** (diferencia esperada, como los rebotes de equipo):
@@ -84,14 +86,23 @@ uv run python -m leioa_stats.metrics
 - **Rotación y disponibilidad** (`metrics/rotation.py`): minutos de cada jugador por jornada, mapa de en qué minutos juega cada uno, titulares y quién cierra los partidos.
 - **Balón y pase** (`metrics/turnovers.py`, `metrics/assists.py`, `metrics/fouls.py`): pérdidas con robo, por falta en ataque y otras; conexiones de pase y % de canastas asistidas; problemas de faltas por jugador y minutos en bonus por cuarto.
 - **Ajuste por rival y pista, forma y pronóstico** (`metrics/adjusted.py`): neto ajustado por la calidad de los rivales y por jugar en casa o fuera, flecha de forma de los 3 últimos partidos y pronóstico orientativo con probabilidad de victoria.
-- **Parejas, tríos, minutos de la basura, finales apretados y tiempos muertos** (`metrics/lineups.py`, `metrics/clutch.py`).
-- **Jugadores parecidos** (`metrics/similarity.py`): a qué jugador nuestro se parece cada rival por su papel (uso, reparto de tiros, rebote, pase...), no por su acierto.
+- **Splits Casa/Fuera y cambios de rol** (`metrics/splits.py`): rendimiento local vs. visitante, habituales que suelen faltar fuera de casa y alertas de cambios de rol en las últimas 3 jornadas.
+- **Posesiones reales desde PBP y ATO** (`metrics/possessions.py`): reconstrucción de posesiones desde `moves.json` separando ataque estático frente a transición (≤ 8 s), primera posesión tras tiempo muerto (ATO) y calibración empírica de `FT_FACTOR`.
+- **Calidad de tiro (`xEFG%`) y asimetría** (`metrics/shots.py`): acierto esperable por zona y distancia (`xEFG%`) frente a ejecución (`eFG% − xEFG%`) y reparto derecha/centro/izquierda.
+- **Parciales clave para vídeo** (`metrics/runs.py`): detección de los mayores parciales a favor y en contra con cuarto, reloj, pérdidas, rebotes ofensivos y quinteto en pista.
+- **Parejas, tríos, minutos de la basura, finales apretados y tiempos muertos** (`metrics/lineups.py`, `metrics/clutch.py`) más impacto `on/off` en ritmo, pérdidas y rebote ofensivo (`player_on_off_factors`).
+- **Jugadores parecidos y captación** (`metrics/similarity.py`, `metrics/scouting.py`): comparación por papel en el equipo y explorador unificado de toda la liga filtrable por perfil.
 
 ## Web
 
-Genera una web estática en `site/`, pensada para verse en el móvil y en el ordenador. El menú tiene seis páginas: **Resumen**, **Previa** (la del próximo rival), **Jugadores**, **Partidos**, **Temporadas** y **Liga** (clasificación avanzada, con enlace a la comparativa y a cada equipo). Cada página empieza por lo que más se usa; el resto va en secciones plegables, con un índice "En esta página" arriba. En el móvil, las tablas anchas enseñan las primeras columnas y un botón para ver todas. La previa se puede imprimir (sin menú ni glosario). Las fuentes (Barlow, licencia SIL OFL, en `static/fonts/`) y la librería de gráficos se sirven desde el propio hosting: ninguna página hace peticiones a otros servidores. Tiene una página de temporada (con el próximo partido y la clasificación avanzada de la liga), una por cada partido del Leioa y una de **scouting por cada equipo**: dónde es fuerte frente a la media de la liga, sus jugadores con su perfil de juego estimado (interior, exterior o mixto), el mapa de tiros de cada jugador y sus quintetos. Los gráficos son interactivos (plotly).
+Genera una web estática en `site/`, pensada para verse tanto en **móvil** (barra inferior fija con menú *"Más"* y tablas adaptadas) como en **escritorio** (layout amplio con índice lateral fijo *scroll-spy* y botón *"Expandir/Plegar todo"*). Incluye paleta neutra con **Modo Oscuro** ("Modo Sala de Vídeo"), emblema geométrico en cabecera y **buscador rápido** (`Ctrl+K` / lupa sobre `search.json`).
 
-La página **Previa** (una por rival, en `previas/`, y en el menú la del próximo) cruza lo que hace cada equipo con lo que permite el otro (`metrics/preview.py`): tres claves, dónde hacer daño, qué nos pueden hacer, a quién parar, a quién se parecen, su rotación, ideas y un pronóstico orientativo. En la página de cada partido, **la previa frente a lo que pasó** repite ese cálculo solo con las jornadas anteriores y dice si se cumplió.
+El menú principal tiene seis páginas —**Resumen**, **Previa**, **Jugadores**, **Partidos**, **Temporadas** y **Liga**— y enlaces directos a **Comparativa**, **Captación** (`captacion.html`), **Hoja de vestuario** (`previas/<slug>-vestuario.html`) y **Tarjeta pública** (`comunicacion/ultimo-partido.html`). Todas las tablas (`tables.js`) son ordenables al clic y muestran mapa de calor por columna; las fuentes (Barlow, licencia SIL OFL, en `static/fonts/`) y `plotly.min.js` se sirven desde el propio sitio sin peticiones externas.
+
+- **Previa y Hoja de vestuario** (`preview.html.j2`, `locker.html.j2`): formato *Bento* con 3 claves, escenario de ritmo esperado, top 3 conexiones, *clutch*, quintetos con `dorsal · apellido`, consignas separadas de los números y pronóstico plegable; además de una **Hoja de vestuario** de 1 página sin jerga estadística con botón **«Copiar para WhatsApp»**.
+- **Partido y Tarjeta pública** (`match.html.j2`, `public_card.html.j2`): timeline bipolar con sombreado de parciales clave, guía de vídeo, revisión de la previa frente a lo que pasó y una **Tarjeta pública** tipo póster para compartir con familias y redes.
+- **Scouting y Captación** (`team.html.j2`, `scouting.html.j2`): barras de percentil de liga, cancha SVG de zonas caliente/fría con selector `Zonas | Tiros individuales`, splits Casa/Fuera y explorador de jugadores de toda la liga filtrable por perfil y texto.
+- **Evolución de jugadores** (`players.html.j2`): pérdidas por partido, faltas tempranas, comparación 1.ª vs. 2.ª vuelta e historial entre temporadas.
 
 La página **Comparativa** pone al Leioa frente a cualquier equipo de la liga (por defecto, el próximo rival; se cambia con un desplegable) con el acumulado de la temporada: ritmo, eficiencia, diferencia de puntos en cada cuarto, tiro, rebote, balón, origen de los puntos y lo que permite cada defensa, con la media de la liga y el puesto de cada equipo en cada cifra.
 
@@ -146,60 +157,16 @@ Las de confianza alta aguantan casi siempre; las de confianza media de la jornad
 
 ## Publicación
 
-GitHub Actions (`.github/workflows/publish.yml`) descarga los partidos nuevos, genera la web y la sube por FTP a la carpeta `web/leioa` del hosting en **cdmon**. La carpeta `web` es la raíz pública del dominio, así que la web queda en <https://ownbasketball.com/leioa/>. Se ejecuta a mano, cuando el usuario decide publicar: pestaña *Actions* > *Publicar web* > *Run workflow* (rama `main`), o con `gh workflow run publish.yml`. Además, de forma temporal, se lanza solo **cada lunes a las 10:00** (hora de Madrid) hasta la fecha de `PUBLISH_UNTIL` en el workflow (ahora el 14 de diciembre de 2026); después, la ejecución programada termina sin publicar. Para alargarla, cambia esa fecha; para quitarla del todo, borra el bloque `schedule` y el trabajo `check`.
+GitHub Actions (`.github/workflows/publish.yml`) descarga los partidos nuevos, las temporadas pasadas, genera la web y la publica automáticamente en **GitHub Pages**:
 
-La web no se indexa en buscadores (`noindex`): se ve con el enlace, pero no aparece en Google.
+**<https://cknyt.github.io/club-basket-stats/>**
 
-Configuración en GitHub (*Settings* > *Secrets and variables* > *Actions*):
+Se ejecuta automáticamente en cada `push` a `main`, cada lunes a las 10:00 (hora de Madrid) y manualmente desde *Actions* > *Publicar web* > *Run workflow*. La web no se indexa en buscadores (`noindex`).
 
-| Tipo | Nombre | Valor actual |
-|---|---|---|
-| Secreto | `FTP_SERVER` | Servidor FTP que muestra el panel de cdmon, solo el nombre: sin `ftp://`, puerto ni carpeta |
-| Secreto | `FTP_USERNAME` | Usuario FTP **secundario** de cdmon, limitado a `web/leioa`: al conectarse solo ve esa carpeta |
-| Secreto | `FTP_PASSWORD` | Contraseña de ese usuario |
-| Variable | `FTP_SERVER_DIR` | `./`: la ruta se cuenta desde donde entra el usuario FTP, y este entra directamente en `web/leioa`. Con el usuario principal, que entra en la raíz de la cuenta, sería `web/leioa/` |
-| Variable | `FTP_PROTOCOL` | `ftp`: el servidor de cdmon no admite FTP cifrado (responde `500 AUTH not understood` a FTPS) |
-
-Notas:
-
-- **Nunca apuntes `FTP_SERVER_DIR` a `web/`.** La web corporativa del mismo hosting se publica con la misma herramienta y tiene su registro `web/.ftp-deploy-sync-state.json`: la subida lo tomaría como propio y borraría sus archivos.
-- **Caché de los navegadores:** el hosting guarda en el navegador el CSS y los scripts 30 días y las páginas 1 hora. Para que nadie vea una mezcla de versiones tras publicar: cada página enlaza el CSS y los scripts con la huella de su contenido (`style.css?v=...`), así que una versión nueva tiene otra dirección; y el `.htaccess` que genera la web hace que las páginas se comprueben en cada visita (si no han cambiado, el servidor responde 304 sin mandarlas otra vez).
-- **La subida solo toca lo suyo:** guarda su registro en `web/leioa/.ftp-deploy-sync-state.json`, sube solo las diferencias y solo borra archivos que subió ella.
-- **Seguridad:** el FTP va sin cifrar, pero con un usuario que solo puede tocar `web/leioa`: si su contraseña se filtrara, la web corporativa y el resto del hosting quedan fuera de su alcance. Si el plan de cdmon ofrece SFTP, sería aún mejor (requiere otra acción de subida en el workflow).
-- **Antes de cambiar el usuario FTP o `FTP_SERVER_DIR`,** conéctate con ese usuario en FileZilla y mira qué ve al entrar: si ve `index.html`, `equipos` y `partidos`, la carpeta es `./`.
-- **Errores ya vistos:**
-  - `ENOTFOUND`: `FTP_SERVER` mal escrito.
-  - `500 AUTH not understood`: el servidor no admite FTPS (usar `FTP_PROTOCOL=ftp`).
-  - La web responde 403 y la carpeta está vacía: `FTP_SERVER_DIR` no se cuenta desde donde entra el usuario FTP; los archivos acaban en otra carpeta.
-  - `ECONNRESET`: corte puntual del servidor; volver a lanzar la publicación.
-
-Sin esta configuración, el workflow genera la web igualmente (se puede descargar desde la ejecución, en *Artifacts*), pero no la sube. Es una web estática: se puede publicar en cualquier hosting que sirva HTML, sin necesidad de Python.
-
-## Diario de visitas
-
-La web es para el cuerpo técnico (cinco personas como mucho). Para saber si la usa solo el entrenador o más gente, cada página apunta sus visitas, sin cookies, sin guardar nada en el aparato y sin la IP:
-
-- `static/visits.js` avisa al abrir una página (página, procedencia y pantalla), cada 30 segundos mientras la pestaña está visible (tiempo de lectura) y cuando una sección de la portada pasa por el centro de la pantalla. Al revisar la web en local no envía nada.
-- `php/registrar.php` se ejecuta en el hosting: comprueba cada aviso y lo apunta, con la hora y el navegador, en `datos/visitas-AAAA-MM.php`, una línea por aviso.
-- El archivo de datos empieza con un `exit` de PHP: si alguien lo pide desde internet, no ve nada. `datos/.htaccess` también bloquea la carpeta. La publicación no toca `datos/`.
-
-El informe está en <https://ownbasketball.com/leioa/informe.php> y pide contraseña cada vez (sin cookies):
-
-- La contraseña es el secreto de GitHub `INFORME_CLAVE`, que crea el usuario. Al publicar, se guarda solo su huella (*hash*) en `informe-clave.php`. Sin el secreto, el informe queda desactivado. Para cambiar la contraseña, se cambia el secreto y se vuelve a publicar.
-- **Aparatos:** cada navegador con su pantalla, con visitas, tiempo y última visita. Se les puede poner nombre y marcar los propios como "soy yo" para que no cuenten. Los nombres se guardan en `datos/aparatos.php`, con la misma protección.
-- **Visitas:** una a una. Mismo aparato y menos de 30 minutos entre páginas cuentan como una visita. El tiempo es el que las páginas estuvieron a la vista.
-- **Límites:** la misma persona con móvil y ordenador cuenta como dos aparatos, y dos aparatos idénticos (mismo modelo, versión y navegador) se verían como uno.
-
-### Aviso por Telegram
-
-Cada visita nueva manda un mensaje por Telegram con el aparato (o su nombre del informe), la página, la hora y la procedencia:
-
-- **Configuración:** el usuario crea un bot con `@BotFather` y guarda dos secretos de GitHub: `TELEGRAM_TOKEN` (el token del bot) y `TELEGRAM_CHAT_ID` (su chat con el bot, que se ve en `https://api.telegram.org/bot<token>/getUpdates` después de escribirle). Al publicar, se guardan en `telegram-config.php`, que desde internet no se puede leer. Sin los secretos, el aviso queda desactivado.
-- **Cuándo avisa:** una vez por visita, con el mismo criterio que el informe (mismo aparato y menos de 30 minutos entre páginas). No avisa de los aparatos marcados como "soy yo". Como mucho manda 10 avisos por hora, por si alguien envía avisos falsos a `registrar.php`. El estado se guarda en `datos/telegram.php`.
-- **Sin esperas:** `registrar.php` responde primero al navegador y luego escribe a Telegram, con 3 segundos como máximo. Si Telegram falla, la visita se apunta igual.
-- **Comprobación:** el informe dice si el aviso está activado y cómo fue el último envío. Si falla, muestra el motivo (por ejemplo, que el hosting no deja conectarse a otras webs), sin el token.
-- **Seguridad:** el token nunca está en el navegador ni en el repositorio, y tampoco en el artefacto de la publicación: se escribe después de guardarlo. Viaja al hosting por el FTP sin cifrar, igual que la contraseña FTP. Si se filtra, se cambia en `@BotFather` (`/revoke`) y en el secreto, y se vuelve a publicar.
+- **Caché de partidos:** `data/raw` se guarda entre ejecuciones con `actions/cache@v4` para no volver a pedir partidos ya descargados.
+- **Hoja del cuerpo técnico (opcional):** si existe el secreto `PLANTILLA_CSV`, se escribe en `data/plantilla.csv` antes de generar la web.
+- **Hosting PHP alternativo:** los archivos en `src/leioa_stats/web/php/` (`registrar.php`, `informe.php`, `comun.php`) siguen incluidos y validados en CI (`php -l` y `tests/test_visits.py`) por si se despliega la web estática en un hosting PHP tradicional con diario de visitas y avisos por Telegram.
 
 ## Estado
 
-Base completa de análisis y generación web en marcha (descarga, validación PBP vs. box score, métricas avanzadas, quintetos, +/-, mapas de tiros, comparativa, temporadas pasadas, previas imprimibles con IA y despliegue automático en GitHub Pages). La evolución del proyecto está organizada en [ROADMAP.md](ROADMAP.md).
+Todas las fases de producto y diseño UX/UI recogidas en [ROADMAP.md](ROADMAP.md) están implementadas, validadas en CI y desplegadas en GitHub Pages.
