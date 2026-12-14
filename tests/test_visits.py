@@ -118,8 +118,12 @@ def test_describe_device(ua, expected):
         ("/leioa/", "Resumen"),
         ("/leioa/index.html#quintetos", "Resumen › Quintetos"),
         ("/leioa/jugadores.html", "Jugadores"),
+        ("/leioa/partidos.html", "Partidos"),
+        ("/leioa/temporadas.html", "Temporadas"),
+        ("/leioa/liga.html", "Liga"),
         ("/leioa/partidos/99138.html", "Partido 99138"),
         ("/leioa/equipos/easo-basket.html", "Equipo easo basket"),
+        ("/leioa/previas/easo-basket.html", "Previa easo basket"),
     ],
 )
 def test_page_label(path, expected):
