@@ -1,5 +1,5 @@
 {# Tarjeta de un partido del equipo (portada y página de partidos). Variable: g. #}
-<a class="game" href="{{ root }}partidos/{{ g.match.id }}.html" aria-label="Jornada {{ g.match.round }}: {{ g.title }}">
+<a class="game" href="{{ root }}partidos/{{ g.match.id }}.html" data-win="{{ 1 if g.won else 0 }}" data-home="{{ 1 if g.own_home else 0 }}" aria-label="Jornada {{ g.match.round }}: {{ g.title }}">
   <span class="game-meta"><span>Jornada {{ g.match.round }} · {{ g.date }}</span>{% if g.issues %}<span class="warn">{{ g.issues }} aviso{{ 's' if g.issues > 1 }} en los datos</span>{% endif %}</span>
   <span class="game-score">
     <span class="badge big {{ 'win' if g.won else 'loss' }}">{{ 'V' if g.won else 'D' }}</span>

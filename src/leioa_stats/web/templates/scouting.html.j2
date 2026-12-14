@@ -8,6 +8,7 @@
     <p class="hint">Jugadores con {{ min_minutes }} minutos o más en la temporada ({{ n_players }} jugadores). Útil para seguimiento de perfiles y captación.</p>
   </div>
   <div class="sorter" role="group" aria-label="Filtrar por perfil">
+    <input type="search" id="scouting-filter" class="filter-input" placeholder="Buscar jugador o equipo...">
     <span>Perfil</span>
     <button type="button" data-profile="Todos" aria-pressed="true">Todos</button>
     <button type="button" data-profile="Exterior" aria-pressed="false">Exterior</button>
@@ -21,18 +22,28 @@
 <script>
 (function () {
   var buttons = document.querySelectorAll('[data-profile]');
+  var search = document.getElementById('scouting-filter');
   var rows = document.querySelectorAll('#scouting-table tbody tr');
+  var activeProfile = 'Todos';
+  function applyFilters() {
+    var q = search ? search.value.trim().toLowerCase() : '';
+    rows.forEach(function (tr) {
+      var cells = tr.querySelectorAll('td');
+      var perfil = cells.length ? cells[cells.length - 1].textContent.trim() : '';
+      var text = tr.textContent.toLowerCase();
+      var okProfile = (activeProfile === 'Todos' || perfil === activeProfile);
+      var okQuery = !q || text.indexOf(q) !== -1;
+      tr.style.display = (okProfile && okQuery) ? '' : 'none';
+    });
+  }
   buttons.forEach(function (btn) {
     btn.addEventListener('click', function () {
-      var target = btn.getAttribute('data-profile');
+      activeProfile = btn.getAttribute('data-profile');
       buttons.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
-      rows.forEach(function (tr) {
-        var cells = tr.querySelectorAll('td');
-        var perfil = cells.length ? cells[cells.length - 1].textContent.trim() : '';
-        tr.style.display = (target === 'Todos' || perfil === target) ? '' : 'none';
-      });
+      applyFilters();
     });
   });
+  if (search) search.addEventListener('input', applyFilters);
 })();
 </script>
 {% endblock %}

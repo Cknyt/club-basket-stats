@@ -1231,6 +1231,7 @@ def build_site(
         "comparison.js",
         "visits.js",
         "page.js",
+        "tables.js",
     )
     for static_file in static_files:
         shutil.copy(HERE / "static" / static_file, out_dir / static_file)
