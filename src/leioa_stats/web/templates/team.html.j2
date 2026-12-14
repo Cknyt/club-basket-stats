@@ -66,6 +66,21 @@
   <div class="table-wrap">{{ factors | safe }}</div>
 {% endcall %}
 
+{% if home_away or away_absences or role_changes %}
+{% call fold("casafuera", "Casa vs. Fuera y tendencia reciente") %}
+  {% if home_away %}
+  <div class="table-wrap">{{ home_away | safe }}</div>
+  {% endif %}
+  {% if away_absences %}
+  <p class="note">Suelen faltar fuera de casa: {{ away_absences | join(", ") }}.</p>
+  {% endif %}
+  {% if role_changes %}
+  <h3>Cambios de rol en las últimas 3 jornadas</h3>
+  <ul class="key-list">{% for c in role_changes %}<li>{{ c }}</li>{% endfor %}</ul>
+  {% endif %}
+{% endcall %}
+{% endif %}
+
 {% with subject = name %}{% include "quarters_origins.html.j2" %}{% endwith %}
 
 {% call fold("balon", "Balón, faltas y pase") %}

@@ -16,8 +16,8 @@ Evolución planificada sobre la base de `leioa-sbt-stats`, priorizando impacto r
   - Separar visualmente la consigna táctica en negrita del respaldo numérico.
   - Pasar el pronóstico de marcador a bloque secundario/plegable y destacar el escenario de ritmo esperado.
 - [x] **Autoscouting directo desde portada (`season.html.j2`):** enlazar o mostrar rotación, mapa de minutos, conexiones, faltas y *clutch* del propio equipo desde Resumen.
-- [ ] **Split Casa / Fuera y tendencia reciente (últimas 3 jornadas):** rendimiento local vs. visitante, disponibilidad en desplazamientos y alertas de cambio de rol reciente.
-- [ ] **Pospartido con «Parciales clave» y guía de vídeo (`match.html.j2`):** detectar los 2-3 mayores parciales a favor y en contra con cuarto, minuto, quinteto y pérdidas/rebotes.
+- [x] **Split Casa / Fuera y tendencia reciente (últimas 3 jornadas):** rendimiento local vs. visitante, disponibilidad en desplazamientos y alertas de cambio de rol reciente.
+- [x] **Pospartido con «Parciales clave» y guía de vídeo (`match.html.j2`):** detectar los 2-3 mayores parciales a favor y en contra con cuarto, minuto, quinteto y pérdidas/rebotes.
 
 ## Fase 2 · Contenido para el vestuario y el jugador
 - [ ] **«Hoja de vestuario» (1 página para jugadores):** vista minimalista, móvil e imprimible derivada de la previa (3 claves colectivas + ficha de 1 línea de los 7-8 rivales principales, sin jerga estadística).

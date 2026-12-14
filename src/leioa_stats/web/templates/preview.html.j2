@@ -8,6 +8,8 @@
   <h1>{{ team_name }} – {{ rival }}</h1>
   {% if own_out or rival_out %}<p class="note">Bajas según el cuerpo técnico: {% if own_out %}{{ team_name }}: {{ own_out | map('title') | join(', ') }}. {% endif %}{% if rival_out %}{{ rival }}: {{ rival_out | map('title') | join(', ') }}.{% endif %}</p>{% endif %}
   {% if missed_last %}<p class="note">No estuvieron en el último partido de {{ rival }}: {{ missed_last | join(", ") }}.</p>{% endif %}
+  {% if away_absences %}<p class="note">Habituales que suelen faltar fuera de casa: {{ away_absences | join(", ") }}.</p>{% endif %}
+  {% if role_changes %}<p class="note">Cambios de rol recientes (últimas 3 jornadas): {{ role_changes | join("; ") }}.</p>{% endif %}
   <button type="button" class="print-button no-print" data-print hidden>Imprimir la previa</button>
 </section>
 

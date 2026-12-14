@@ -24,6 +24,17 @@
   <div class="chart">{{ timeline | safe }}</div>
 {% endcall %}
 
+{% if runs %}
+{% call fold("parciales", "Parciales clave (guía de vídeo)") %}
+  <p class="hint">Mayores parciales a favor y en contra con el cuarto, el reloj y el quinteto en pista para localizar rápido los clips.</p>
+  <ul class="key-list">
+  {% for r in runs %}
+    <li><b>{{ 'A favor' if r.side == 'favor' else 'En contra' }} {{ r.own_pts }}–{{ r.opp_pts }}</b> ({{ r.start }} → {{ r.end }}) · Pérdidas {{ r.own_tov }}/{{ r.opp_tov }} · Reb. of. {{ r.scoring_orb }}{% if r.lineup_text %} · <span class="insight-detail">{{ r.lineup_text }}</span>{% endif %}</li>
+  {% endfor %}
+  </ul>
+{% endcall %}
+{% endif %}
+
 {% call fold("box", team_name, open=True) %}
   <div class="table-wrap">{{ box | safe }}</div>
   <p class="hint">MIN según el acta. +/- según el jugada a jugada.</p>
