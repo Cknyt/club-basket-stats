@@ -1351,4 +1351,44 @@ def build_site(
             charts=True,
             **team_page(team, all_matches, tables, stints[team], league, average, team_name),
         )
+    search_index = [
+        {"label": "Resumen de temporada", "sub": "Portada", "url": "index.html"},
+        {"label": "Jugadores", "sub": "Plantilla propia", "url": "jugadores.html"},
+        {"label": "Comparativa", "sub": "Cara a cara", "url": "comparativa.html"},
+        {"label": "Captación", "sub": "Explorador de liga", "url": "captacion.html"},
+        {"label": "Temporadas", "sub": "Histórico", "url": "temporadas.html"},
+        {"label": "Liga", "sub": "Clasificación avanzada", "url": "liga.html"},
+    ]
+    for match, _, _ in own_matches:
+        search_index.append(
+            {
+                "label": match_title(match),
+                "sub": f"Jornada {match['round']}",
+                "url": f"partidos/{match['id']}.html",
+            }
+        )
+    for team in league.index:
+        t_name = display_name(team)
+        t_slug = slug(team)
+        search_index.append(
+            {"label": t_name, "sub": "Informe de equipo", "url": f"equipos/{t_slug}.html"}
+        )
+        if team != team_name:
+            search_index.append(
+                {
+                    "label": f"Previa · {t_name}",
+                    "sub": "Scouting prepartido",
+                    "url": f"previas/{t_slug}.html",
+                }
+            )
+            search_index.append(
+                {
+                    "label": f"Vestuario · {t_name}",
+                    "sub": "Hoja de jugadores",
+                    "url": f"previas/{t_slug}-vestuario.html",
+                }
+            )
+    (out_dir / "search.json").write_text(
+        json.dumps(search_index, ensure_ascii=False), encoding="utf-8"
+    )
     return pages
