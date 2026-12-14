@@ -1,0 +1,37 @@
+{% extends "base.html.j2" %}
+{% block title %}Vestuario · {{ rival }}{% endblock %}
+{% block content %}
+<p class="back no-print"><a href="{{ rival_slug }}.html">← Previa completa (cuerpo técnico)</a></p>
+<section class="hero">
+  <p class="meta">Hoja de vestuario{% if match %} · Jornada {{ match.round }} · {{ date }} · {{ 'En casa' if home else 'Fuera' }}{% endif %}</p>
+  <h1>{{ team_name }} – {{ rival }}</h1>
+  {% if rival_out or missed_last %}
+  <p class="note">{% if rival_out %}Bajas: {{ rival_out | map('title') | join(', ') }}. {% endif %}{% if missed_last %}No jugaron el último: {{ missed_last | join(", ") }}.{% endif %}</p>
+  {% endif %}
+  <button type="button" class="print-button no-print" data-print hidden>Imprimir hoja</button>
+</section>
+
+<section class="insights" id="reglas">
+  <h2>3 claves para el partido</h2>
+  {% if locker_rules %}
+  <ol class="key-list">
+    {% for r in locker_rules %}<li>{{ r }}</li>{% endfor %}
+  </ol>
+  {% else %}
+  <p class="hint">Todavía hay pocos partidos para fijar reglas claras del rival.</p>
+  {% endif %}
+</section>
+
+<section id="rivales">
+  <h2>A quién defender</h2>
+  <ul class="locker-list">
+  {% for p in locker_players %}
+    <li>
+      <span class="locker-num">#{{ p.number or '?' }}</span>
+      <strong>{{ p.name }}</strong>
+      <span class="locker-cue">{{ p.cue }}</span>
+    </li>
+  {% endfor %}
+  </ul>
+</section>
+{% endblock %}

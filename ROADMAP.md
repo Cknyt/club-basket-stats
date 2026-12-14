@@ -20,8 +20,8 @@ Evolución planificada sobre la base de `leioa-sbt-stats`, priorizando impacto r
 - [x] **Pospartido con «Parciales clave» y guía de vídeo (`match.html.j2`):** detectar los 2-3 mayores parciales a favor y en contra con cuarto, minuto, quinteto y pérdidas/rebotes.
 
 ## Fase 2 · Contenido para el vestuario y el jugador
-- [ ] **«Hoja de vestuario» (1 página para jugadores):** vista minimalista, móvil e imprimible derivada de la previa (3 claves colectivas + ficha de 1 línea de los 7-8 rivales principales, sin jerga estadística).
-- [ ] **Ficha individual de evolución del jugador:** bloque/vista por jugador propio con evolución de mapa de tiros, pérdidas a balón vivo vs. otras, faltas tempranas y comparación interanual.
+- [x] **«Hoja de vestuario» (1 página para jugadores):** vista minimalista, móvil e imprimible derivada de la previa (3 claves colectivas + ficha de 1 línea de los 7-8 rivales principales, sin jerga estadística).
+- [x] **Ficha individual de evolución del jugador:** bloque/vista por jugador propio con evolución de mapa de tiros, pérdidas a balón vivo vs. otras, faltas tempranas y comparación interanual.
 
 ## Fase 3 · Salto analítico profesional (PBP profundo + validación histórica)
 - [ ] **Posesiones reales desde PBP y separación *Estático vs. Transición*:** reconstruir posesiones exactas desde `moves.json`, calibrar `FT_FACTOR`, separar *Half-Court* vs. *Early Offense* y medir la primera posesión tras tiempo muerto (ATO).

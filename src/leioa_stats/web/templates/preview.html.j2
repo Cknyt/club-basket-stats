@@ -2,7 +2,7 @@
 {% from "macros.html.j2" import fold, how %}
 {% block title %}Previa · {{ rival }}{% endblock %}
 {% block content %}
-<p class="back no-print"><a href="{{ root }}equipos/{{ rival_slug }}.html">Informe de {{ rival }}</a> · <a href="{{ root }}comparativa.html#{{ rival_slug }}">Comparativa</a></p>
+<p class="back no-print"><a href="{{ root }}equipos/{{ rival_slug }}.html">Informe de {{ rival }}</a> · <a href="{{ root }}comparativa.html#{{ rival_slug }}">Comparativa</a> · <a href="{{ rival_slug }}-vestuario.html">Hoja de vestuario (jugadores)</a></p>
 <section class="hero">
   <p class="meta">Previa{% if match %} · Jornada {{ match.round }} · {{ date }} · {{ 'En casa' if home else 'Fuera' }}{% endif %}</p>
   <h1>{{ team_name }} – {{ rival }}</h1>

@@ -43,6 +43,11 @@
       </span>
       <b>{{ c.uso }}</b>
     </div>
+    {% if c.evolution %}
+    <ul class="player-evolution">
+      {% for item in c.evolution %}<li>{{ item }}</li>{% endfor %}
+    </ul>
+    {% endif %}
     <footer>
       {% if c.diff %}<span><span data-term="DIFERENCIA">En pista vs. banquillo</span>: <b>{{ c.diff }}</b> por 100 pos.</span>{% else %}<span></span>{% endif %}
       <a href="equipos/{{ own_slug }}.html">Mapa de tiros →</a>

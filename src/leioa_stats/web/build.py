@@ -544,7 +544,7 @@ def _signed(value: float) -> str:
     return ("+" if value > 0 else "") + number(value)
 
 
-def players_page(tables, stints, team_name) -> dict:
+def players_page(tables, stints, team_name, past: dict | None = None) -> dict:
     """Datos de la página de jugadores del equipo: una tarjeta por jugador y la tabla completa."""
     players = tables["players"]
     season = player_season(players, team_name).join(
@@ -552,6 +552,29 @@ def players_page(tables, stints, team_name) -> dict:
     )
     on_off = player_on_off(stints)
     team_ts = team_season(tables["teams"], team_name).loc[team_name, "TS%"]
+    trouble = foul_trouble(tables["fouls"], players, team_name, 0)
+    own_players = players[players["team"] == team_name]
+    uuids = own_players.groupby("player")["player_id"].last().to_dict()
+    has_second_half = (own_players["round"] > 13).any()
+    past_by_uuid: dict[str, tuple[str, pd.Series]] = {}
+    if past:
+        for season_name in sorted(past.keys(), reverse=True):
+            p_df = past[season_name]["players"]
+            if p_df.empty or "player_id" not in p_df.columns:
+                continue
+            p_stats = p_df.groupby("player_id")[["MIN", "PTS"]].sum()
+            p_games = p_df[p_df["MIN"] > 0].groupby("player_id").size()
+            for uid, p_row in p_stats.iterrows():
+                if uid and uid not in past_by_uuid and uid in p_games.index:
+                    past_by_uuid[uid] = (
+                        season_name,
+                        pd.Series(
+                            {
+                                "MIN/PJ": p_row["MIN"] / p_games[uid],
+                                "PTS/PJ": p_row["PTS"] / p_games[uid],
+                            }
+                        ),
+                    )
     cards, not_played = [], []
     for player, row in season.sort_values("MIN/PJ", ascending=False).iterrows():
         # Convocado sin llegar a jugar: no hay cifras que enseñar.
@@ -563,6 +586,43 @@ def players_page(tables, stints, team_name) -> dict:
         few = row["MIN/PJ"] < FEW_MINUTES_PER_GAME or row["MIN"] < PLAYER_MIN_MINUTES
         # Con pocos minutos, el on/off es puro ruido: no se muestra.
         diff = None if few else on_off["DIFERENCIA"].get(player)
+        evolution: list[str] = [f"Pérdidas: {number(round(row['PER'] / row['PJ'], 1))} por partido"]
+        if not few:
+            if player in trouble.index and trouble.loc[player, "2 en la 1.ª parte"] >= 2:
+                evolution.append(
+                    f"2+ faltas en 1.ª parte en {int(trouble.loc[player, '2 en la 1.ª parte'])} "
+                    f"de {int(row['PJ'])} partidos"
+                )
+            if has_second_half:
+                p_games_df = own_players[own_players["player"] == player]
+                first = add_shooting(
+                    p_games_df[p_games_df["round"] <= 13][
+                        ["T2M", "T2A", "T3M", "T3A", "T1M", "T1A", "PTS"]
+                    ]
+                    .sum()
+                    .to_frame()
+                    .T
+                )
+                second = add_shooting(
+                    p_games_df[p_games_df["round"] > 13][
+                        ["T2M", "T2A", "T3M", "T3A", "T1M", "T1A", "PTS"]
+                    ]
+                    .sum()
+                    .to_frame()
+                    .T
+                )
+                e1, e2 = first["eFG%"].iloc[0], second["eFG%"].iloc[0]
+                if pd.notna(e1) and pd.notna(e2):
+                    evolution.append(
+                        f"Acierto (eFG%): 1.ª vuelta {number(e1)} % → 2.ª {number(e2)} %"
+                    )
+            uid = uuids.get(player)
+            if uid and uid in past_by_uuid:
+                prev_season, prev = past_by_uuid[uid]
+                evolution.append(
+                    f"{prev_season}: {number(round(prev['MIN/PJ'], 1))} min · "
+                    f"{number(round(prev['PTS/PJ'], 1))} pts/pj"
+                )
         cards.append(
             {
                 "name": display_name(player),
@@ -586,6 +646,7 @@ def players_page(tables, stints, team_name) -> dict:
                 "uso": number(row["USO%"]),
                 "uso_width": _bar(row["USO%"], USAGE_SCALE),
                 "diff": _signed(diff) if diff is not None and pd.notna(diff) else None,
+                "evolution": evolution,
             }
         )
     full = season[PLAYER_COLUMNS]
@@ -763,6 +824,31 @@ def _format_role_changes(players: pd.DataFrame, team: str) -> list[str]:
     ]
 
 
+def _plain_rule(text: str) -> str:
+    """Simplifica una frase táctica para la hoja de vestuario (sin siglas estadísticas)."""
+    head = text.split(": ", 1)[0]
+    for tag in (" (eFG%)", " (PER%)", " (RO%)", " (TL/TC)", " (ORtg)", " (DRtg)"):
+        head = head.replace(tag, "")
+    return head
+
+
+def _locker_cue(player: str, row: pd.Series, foul_prone: set[str]) -> str:
+    """Consigna de una línea en lenguaje de vestuario para defender a un rival."""
+    t3m, t3a = int(row["T3M"]), int(row["T3A"])
+    perfil = str(row["Perfil"]).lower()
+    if player in foul_prone:
+        return "se carga de faltas pronto: atacarle"
+    if t3a >= 8 and t3m / t3a >= 0.33:
+        return f"tirador de triple ({t3m}/{t3a}): puntear siempre"
+    if t3a >= 8 and t3m / t3a <= 0.20:
+        return f"poco acierto de fuera ({t3m}/{t3a}): se puede flotar"
+    if perfil == "interior":
+        return "juego interior y rebote: cerrar su espalda"
+    if float(row["USO%"]) >= 22:
+        return "referencia ofensiva principal: negar recepción"
+    return f"perfil {perfil}, {number(row['PTS/PJ'])} pts/pj"
+
+
 def preview_page(rival, tables, stints, league, average, team_name, upcoming, staff) -> dict:
     """Informe prepartido contra un rival: claves, a quién parar, rotación e ideas."""
     own_name, rival_name = display_name(team_name), display_name(rival)
@@ -859,6 +945,26 @@ def preview_page(rival, tables, stints, league, average, team_name, upcoming, st
         }
     away_miss = _format_away_absences(players, rival)
     role_changes = _format_role_changes(players, rival)
+    foul_prone = {
+        p
+        for p, row in trouble.iterrows()
+        if row["2 en la 1.ª parte"] >= 2 and row["2 en la 1.ª parte"] >= row["PJ"] / 2
+    }
+    locker_players = [
+        {
+            "number": numbers.get(p, ""),
+            "name": short_name(p),
+            "cue": _locker_cue(p, row, foul_prone),
+        }
+        for p, row in key.iterrows()
+    ]
+    raw_rules = [m for m in key_matchups(items)]
+    locker_rules = [_plain_rule(describe(m, own_name, rival_name)) for m in raw_rules[:3]]
+    if len(locker_rules) < 3:
+        for idea in insights.ideas:
+            if len(locker_rules) >= 3:
+                break
+            locker_rules.append(_plain_rule(idea["text"]))
     return {
         "similar": similar,
         "similar_method": "Por su papel en el equipo, no por su acierto: uso, reparto de "
@@ -902,6 +1008,8 @@ def preview_page(rival, tables, stints, league, average, team_name, upcoming, st
         "lineups": lineup_table(lineup_summary(stints), numbers, with_names=True, top=5),
         "away_absences": away_miss if (match is None or match["local"] == team_name) else [],
         "role_changes": role_changes,
+        "locker_rules": locker_rules,
+        "locker_players": locker_players,
     }
 
 
@@ -1129,7 +1237,7 @@ def build_site(
         "players.html.j2",
         "",
         active="players",
-        **players_page(tables, stints[team_name], team_name),
+        **players_page(tables, stints[team_name], team_name, past),
     )
     render(
         out_dir / "temporadas.html",
@@ -1172,6 +1280,13 @@ def build_site(
         render(
             out_dir / "previas" / f"{slug(rival)}.html",
             "preview.html.j2",
+            "../",
+            active="preview" if rival == next_rival else None,
+            **context,
+        )
+        render(
+            out_dir / "previas" / f"{slug(rival)}-vestuario.html",
+            "locker.html.j2",
             "../",
             active="preview" if rival == next_rival else None,
             **context,

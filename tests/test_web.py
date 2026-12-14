@@ -57,6 +57,7 @@ def test_build_site_creates_pages(site):
         out / "comparativa.html",
         out / "partidos" / "99138.html",
         out / "previas" / "easo-basket.html",
+        out / "previas" / "easo-basket-vestuario.html",
         out / "equipos" / "leioa-sbt.html",
         out / "equipos" / "easo-basket.html",
     ]
@@ -393,3 +394,14 @@ def test_format_insight_separates_headline_from_detail():
     formatted = build.format_insight("Hacer daño con el tiro: 52 % frente a 45 %.")
     assert "<strong>Hacer daño con el tiro:</strong>" in formatted
     assert '<span class="insight-detail">52 % frente a 45 %.</span>' in formatted
+
+
+def test_locker_room_sheet_and_player_evolution(site):
+    out, _ = site
+    locker = (out / "previas" / "easo-basket-vestuario.html").read_text(encoding="utf-8")
+    assert "Hoja de vestuario" in locker
+    assert "A quién defender" in locker
+    assert "eFG%" not in locker
+    players_html = (out / "jugadores.html").read_text(encoding="utf-8")
+    assert "player-evolution" in players_html
+    assert "Pérdidas:" in players_html
