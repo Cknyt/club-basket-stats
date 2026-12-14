@@ -13,11 +13,11 @@ from leioa_stats.metrics.lineups import elapsed_seconds
 from leioa_stats.metrics.shots import BASKET_X, COURT_LENGTH, COURT_WIDTH
 from leioa_stats.validate import POINTS
 
-MADE_COLOR = "#0c653a"
-MISSED_COLOR = "#5a6478"
-LINE_COLOR = "#8a8f98"
-TEAM_COLOR = "#0c653a"
-RIVAL_COLOR = "#5a6478"
+MADE_COLOR = "#1d4ed8"
+MISSED_COLOR = "#64748b"
+LINE_COLOR = "#94a3b8"
+TEAM_COLOR = "#1d4ed8"
+RIVAL_COLOR = "#64748b"
 
 HALF_COURT = COURT_LENGTH / 2
 BASKET = (COURT_WIDTH / 2, BASKET_X / 100 * COURT_LENGTH)  # (7,5 m; 1,575 m)

@@ -94,4 +94,27 @@
       if (!d.closest(".glossary") && !d.closest(".how")) d.open = true;
     });
   });
+
+  // Conmutador modo claro / oscuro ("Modo Sala de Vídeo").
+  var themeBtn = document.getElementById("theme-toggle");
+  if (themeBtn) {
+    function syncThemeBtn() {
+      var dark = document.documentElement.getAttribute("data-theme") === "dark";
+      themeBtn.textContent = dark ? "☀" : "☾";
+      themeBtn.setAttribute("aria-pressed", dark ? "true" : "false");
+    }
+    themeBtn.hidden = false;
+    syncThemeBtn();
+    themeBtn.addEventListener("click", function () {
+      var dark = document.documentElement.getAttribute("data-theme") === "dark";
+      var next = dark ? "light" : "dark";
+      if (next === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+      }
+      try { localStorage.setItem("theme", next); } catch (e) {}
+      syncThemeBtn();
+    });
+  }
 })();

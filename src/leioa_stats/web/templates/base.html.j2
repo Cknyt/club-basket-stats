@@ -8,6 +8,15 @@
   <title>{% block title %}{{ team_name }}{% endblock %} · Estadísticas</title>
   {# Fuentes y gráficos servidos desde el propio hosting: ninguna petición a otros servidores
      (que verían la IP de quien visita la web). #}
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (!t && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) t = "dark";
+        if (t === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="{{ root }}style.css?v={{ v['style.css'] }}">
   {% if charts %}<script src="{{ root }}plotly.min.js?v={{ v['plotly.min.js'] }}" charset="utf-8"></script>{% endif %}
   <script src="{{ root }}page.js?v={{ v['page.js'] }}" defer></script>
@@ -17,8 +26,16 @@
   <header class="top">
     <div class="top-inner">
       <div class="top-title">
-        <a class="brand" href="{{ root }}index.html">{{ team_name }}</a>
+        <a class="brand" href="{{ root }}index.html">
+          <svg class="club-crest" viewBox="0 0 28 28" width="26" height="26" aria-hidden="true" fill="none">
+            <path d="M14 2.5L23.5 6.5V13.5C23.5 19.3 19.4 24.1 14 25.8C8.6 24.1 4.5 19.3 4.5 13.5V6.5L14 2.5Z" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="14" cy="13.5" r="5.2" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M8.8 13.5H19.2M14 8.3V18.7" stroke="currentColor" stroke-width="1.2" opacity="0.8"/>
+          </svg>
+          <span>{{ team_name }}</span>
+        </a>
         <span class="subtitle">1ª División Masculina · Temporada 2026-27 · Datos hasta la jornada {{ last_round }}</span>
+        <button type="button" class="theme-toggle no-print" id="theme-toggle" aria-label="Cambiar modo claro/oscuro" title="Modo claro / oscuro" hidden>☾</button>
       </div>
       <nav class="tabs" aria-label="Páginas">
         <a href="{{ root }}index.html"{% if active == "season" %} aria-current="page"{% endif %}>Resumen</a>

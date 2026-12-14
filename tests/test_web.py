@@ -418,3 +418,12 @@ def test_scouting_and_public_card(site):
     assert "Resumen pospartido" in public
     assert "Líderes de Leioa SBT" in public
     assert "Parciales clave" not in public
+
+
+def test_ux1_theme_toggle_and_crest(site):
+    out, _ = site
+    index = (out / "index.html").read_text(encoding="utf-8")
+    assert 'class="club-crest"' in index
+    assert 'id="theme-toggle"' in index
+    css = (out / "style.css").read_text(encoding="utf-8")
+    assert '[data-theme="dark"]' in css
