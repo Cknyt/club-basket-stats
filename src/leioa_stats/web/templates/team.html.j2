@@ -64,6 +64,10 @@
 {% call fold("fuerte", "Dónde es fuerte") %}
   <p class="hint">Su ataque, la media de la liga y lo que permite su defensa a los rivales.</p>
   <div class="table-wrap">{{ factors | safe }}</div>
+  {% if pbp_possessions %}
+  <h3>Estático vs. Transición y tras tiempo muerto (PBP)</h3>
+  <div class="table-wrap">{{ pbp_possessions | safe }}</div>
+  {% endif %}
 {% endcall %}
 
 {% if home_away or away_absences or role_changes %}
@@ -112,6 +116,10 @@
   <h3>Lo que concede su defensa, por zonas</h3>
   <p class="hint">Tiros de sus rivales contra este equipo.</p>
   <div class="table-wrap">{{ zones_conceded | safe }}</div>
+  {% if shot_quality %}
+  <h3>Calidad de tiro (xEFG%)</h3>
+  <div class="table-wrap">{{ shot_quality | safe }}</div>
+  {% endif %}
 {% endcall %}
 
 {% call fold("mapas-jugadores", "Mapa de tiros por jugador") %}

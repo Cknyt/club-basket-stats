@@ -60,3 +60,72 @@ def zone_summary(shots: pd.DataFrame) -> pd.DataFrame:
     summary["PTS/tiro"] = (summary["PTS"] / attempts).round(2)
     summary["% de los tiros"] = (100 * summary["TCA"] / summary["TCA"].sum()).round(1)
     return summary
+
+
+def add_expected_efg(shots: pd.DataFrame, baseline: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Asigna a cada tiro el acierto esperable (xEFG) según su zona y distancia."""
+    ref = add_zones(baseline if baseline is not None and not baseline.empty else shots)
+    ref = ref.assign(
+        efg=lambda d: np.where(d["made"], np.where(d["value"] == 3, 1.5, 1.0), 0.0),
+        dist_bin=pd.cut(ref["distance"], bins=[0, 1.5, 3.0, 5.0, 6.75, 100], include_lowest=True),
+    )
+    table = ref.groupby(["zone", "dist_bin"], observed=True)["efg"].mean()
+    zone_avg = ref.groupby("zone")["efg"].mean()
+    target = add_zones(shots).assign(
+        efg=lambda d: np.where(d["made"], np.where(d["value"] == 3, 1.5, 1.0), 0.0),
+        dist_bin=lambda d: pd.cut(
+            d["distance"], bins=[0, 1.5, 3.0, 5.0, 6.75, 100], include_lowest=True
+        ),
+    )
+    target["xEFG"] = [
+        table.get((z, b), zone_avg.get(z, 0.45))
+        for z, b in zip(target["zone"], target["dist_bin"], strict=False)
+    ]
+    return target
+
+
+def shot_quality_summary(shots: pd.DataFrame, baseline: pd.DataFrame | None = None) -> pd.Series:
+    """Resume selección de tiro (xEFG%) y ejecución sobre lo esperable (eFG% − xEFG%)."""
+    if shots.empty:
+        return pd.Series(
+            {"TCA": 0, "eFG%": float("nan"), "xEFG%": float("nan"), "Dif.": float("nan")}
+        )
+    enriched = add_expected_efg(shots, baseline)
+    efg = 100 * enriched["efg"].mean()
+    xefg = 100 * enriched["xEFG"].mean()
+    return pd.Series(
+        {
+            "TCA": int(len(enriched)),
+            "eFG%": round(efg, 1),
+            "xEFG%": round(xefg, 1),
+            "Dif.": round(efg - xefg, 1),
+        }
+    )
+
+
+def side_asymmetry(shots: pd.DataFrame) -> pd.DataFrame:
+    """Reparto y acierto entre lado derecho e izquierdo de la pista (excluye el centro)."""
+    if shots.empty:
+        return pd.DataFrame()
+    enriched = add_zones(shots).assign(
+        efg=lambda d: np.where(d["made"], np.where(d["value"] == 3, 1.5, 1.0), 0.0)
+    )
+    # Atacando hacia la izquierda (y=50 centro): y < 42 es derecha del atacante; y > 58 izquierda.
+    sides = {
+        "Derecha": enriched[enriched["y"] < 42],
+        "Centro": enriched[(enriched["y"] >= 42) & (enriched["y"] <= 58)],
+        "Izquierda": enriched[enriched["y"] > 58],
+    }
+    total = len(enriched)
+    rows = {}
+    for label, sub in sides.items():
+        if sub.empty:
+            continue
+        rows[label] = {
+            "TCA": len(sub),
+            "% tiros": round(100 * len(sub) / total, 1),
+            "eFG%": round(100 * sub["efg"].mean(), 1),
+        }
+    df = pd.DataFrame(rows).T
+    df["TCA"] = df["TCA"].astype(int)
+    return df

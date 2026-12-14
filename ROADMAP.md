@@ -24,10 +24,10 @@ Evolución planificada sobre la base de `leioa-sbt-stats`, priorizando impacto r
 - [x] **Ficha individual de evolución del jugador:** bloque/vista por jugador propio con evolución de mapa de tiros, pérdidas a balón vivo vs. otras, faltas tempranas y comparación interanual.
 
 ## Fase 3 · Salto analítico profesional (PBP profundo + validación histórica)
-- [ ] **Posesiones reales desde PBP y separación *Estático vs. Transición*:** reconstruir posesiones exactas desde `moves.json`, calibrar `FT_FACTOR`, separar *Half-Court* vs. *Early Offense* y medir la primera posesión tras tiempo muerto (ATO).
-- [ ] **Modelo de Calidad de Tiro (`xEFG%`) y asimetría izquierda/derecha:** referencia espacial con el histórico para separar selección (`xEFG%`) de ejecución (`eFG% − xEFG%`).
-- [ ] **Descomposición del `On/Off` por Four Factors + creación real:** impacto en `RO%`, `RD%`, `PER%`, ritmo y `AST%` / `AS/PER`.
-- [ ] **Refinamiento y backtesting:** backtest *out-of-sample* sobre `2138` y `2511`, excluir 1.ª vuelta en cruces de 2.ª vuelta y calcular continuidad de plantilla al inicio de temporada.
+- [x] **Posesiones reales desde PBP y separación *Estático vs. Transición*:** reconstruir posesiones exactas desde `moves.json`, calibrar `FT_FACTOR`, separar *Half-Court* vs. *Early Offense* y medir la primera posesión tras tiempo muerto (ATO).
+- [x] **Modelo de Calidad de Tiro (`xEFG%`) y asimetría izquierda/derecha:** referencia espacial con el histórico para separar selección (`xEFG%`) de ejecución (`eFG% − xEFG%`).
+- [x] **Descomposición del `On/Off` por Four Factors + creación real:** impacto en `RO%`, `RD%`, `PER%`, ritmo y `AST%` / `AS/PER`.
+- [x] **Refinamiento y backtesting:** backtest *out-of-sample* sobre `2138` y `2511`, excluir 1.ª vuelta en cruces de 2.ª vuelta y calcular continuidad de plantilla al inicio de temporada.
 
 ## Fase 4 · Escala de club y Dirección Deportiva
 - [ ] **Soporte multi-equipo / multi-categoría:** parametrizar `GROUP_ID` y `TEAM_NAME` en configuración para generar webs para otros equipos del club y panel transversal de Dirección Deportiva.

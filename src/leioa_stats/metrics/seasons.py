@@ -154,3 +154,19 @@ def returning_players(
             }
         )
     return result
+
+
+def roster_continuity(
+    previous_players: pd.DataFrame, current_players: pd.DataFrame, team: str
+) -> float | None:
+    """Porcentaje de minutos de la temporada anterior que siguen en la plantilla actual."""
+    prev = previous_players[previous_players["team"] == team].dropna(subset=["player_id"])
+    curr = current_players[current_players["team"] == team].dropna(subset=["player_id"])
+    if prev.empty or curr.empty:
+        return None
+    total_min = prev["MIN"].sum()
+    if total_min <= 0:
+        return None
+    returning_ids = set(curr["player_id"])
+    kept_min = prev[prev["player_id"].isin(returning_ids)]["MIN"].sum()
+    return round(100 * kept_min / total_min, 1)

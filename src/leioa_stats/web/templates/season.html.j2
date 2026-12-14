@@ -58,6 +58,10 @@
   <h3>Ritmo, eficiencia y Four Factors</h3>
   <p class="hint">En la columna de rivales: lo que permite la defensa.</p>
   <div class="table-wrap">{{ advanced | safe }}</div>
+  {% if pbp_possessions %}
+  <h3>Estático vs. Transición y tras tiempo muerto (PBP)</h3>
+  <div class="table-wrap">{{ pbp_possessions | safe }}</div>
+  {% endif %}
 {% endcall %}
 
 {% with subject = team_name %}{% include "quarters_origins.html.j2" %}{% endwith %}
@@ -79,11 +83,23 @@
   <div class="table-wrap">{{ zones | safe }}</div>
   <h3>Por zonas, rivales</h3>
   <div class="table-wrap">{{ zones_rivals | safe }}</div>
+  {% if shot_quality %}
+  <h3>Calidad de tiro (xEFG%) y lados</h3>
+  <p class="hint">xEFG% es el acierto esperable según la zona y distancia de los tiros; Dif. mide la ejecución por encima o debajo de lo esperable.</p>
+  <div class="table-wrap">{{ shot_quality | safe }}</div>
+  {% endif %}
+  {% if side_split %}
+  <div class="table-wrap">{{ side_split | safe }}</div>
+  {% endif %}
 {% endcall %}
 
 {% call fold("onoff", "+/- y on/off") %}
   <p class="hint">Neto = diferencia de puntos por 100 posesiones, con el jugador en pista y en el banquillo. Vacío con menos de 100 posesiones: con tan pocas es casi puro ruido.</p>
   <div class="table-wrap">{{ on_off | safe }}</div>
+  {% if on_off_factors %}
+  <h3>Impacto en ritmo, pérdidas y rebote ofensivo</h3>
+  <div class="table-wrap">{{ on_off_factors | safe }}</div>
+  {% endif %}
 {% endcall %}
 
 {% call fold("quintetos", "Quintetos, parejas y tríos") %}
