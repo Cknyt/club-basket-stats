@@ -35,6 +35,10 @@
           <span>{{ team_name }}</span>
         </a>
         <span class="subtitle">1ª División Masculina · Temporada 2026-27 · Datos hasta la jornada {{ last_round }}</span>
+        <button type="button" class="search-trigger no-print" id="search-open" aria-label="Buscar" title="Buscar (Ctrl+K)" hidden>
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.8"/><path d="M13 13L17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span class="search-hint">Buscar</span>
+        </button>
         <button type="button" class="theme-toggle no-print" id="theme-toggle" aria-label="Cambiar modo claro/oscuro" title="Modo claro / oscuro" hidden>☾</button>
       </div>
       <nav class="tabs" aria-label="Páginas">
@@ -54,5 +58,47 @@
     <p><a href="#glosario">Glosario y fórmulas</a></p>
     <p>Datos públicos de <a href="https://basketbasko.com/es/group/?id=2876">basketbasko.com</a> (Federación Vasca de Baloncesto), anotados a mano en la mesa del partido. {{ n_games }} partidos. Generado el {{ generated }}.</p>
   </footer>
+  <nav class="bottom-nav no-print" aria-label="Navegación móvil">
+    <a href="{{ root }}index.html"{% if active == "season" %} aria-current="page"{% endif %}>
+      <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M3 9.5L10 3.5L17 9.5V16.5H12.5V12H7.5V16.5H3V9.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <span>Resumen</span>
+    </a>
+    {% if next_preview %}
+    <a href="{{ root }}{{ next_preview }}"{% if active == "preview" %} aria-current="page"{% endif %}>
+      <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><rect x="4" y="3" width="12" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M7 7H13M7 10.5H13M7 14H10.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span>Previa</span>
+    </a>
+    {% endif %}
+    <a href="{{ root }}jugadores.html"{% if active == "players" %} aria-current="page"{% endif %}>
+      <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><circle cx="10" cy="6.5" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 16.5C4.5 13.5 7 11.5 10 11.5C13 11.5 15.5 13.5 15.5 16.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span>Jugadores</span>
+    </a>
+    <a href="{{ root }}liga.html"{% if active == "league" %} aria-current="page"{% endif %}>
+      <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="M4 15V9M10 15V5M16 15V11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>Liga</span>
+    </a>
+    <button type="button" id="more-nav-btn" aria-expanded="false" aria-controls="more-nav-sheet">
+      <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><circle cx="4.5" cy="10" r="1.5" fill="currentColor"/><circle cx="10" cy="10" r="1.5" fill="currentColor"/><circle cx="15.5" cy="10" r="1.5" fill="currentColor"/></svg>
+      <span>Más</span>
+    </button>
+  </nav>
+  <div class="more-sheet no-print" id="more-nav-sheet" hidden>
+    <div class="more-sheet-panel">
+      <a href="{{ root }}partidos.html">Partidos</a>
+      <a href="{{ root }}comparativa.html">Comparativa</a>
+      <a href="{{ root }}captacion.html">Captación (jugadores de liga)</a>
+      <a href="{{ root }}temporadas.html">Temporadas pasadas</a>
+      <a href="{{ root }}comunicacion/ultimo-partido.html">Tarjeta pública</a>
+    </div>
+  </div>
+  <div class="search-modal no-print" id="search-modal" data-root="{{ root }}" hidden>
+    <div class="search-panel" role="dialog" aria-modal="true" aria-label="Buscar en la aplicación">
+      <div class="search-bar">
+        <input type="search" id="search-input" placeholder="Buscar equipo, previa, partido..." autocomplete="off">
+        <button type="button" id="search-close" aria-label="Cerrar">✕</button>
+      </div>
+      <ul id="search-results"></ul>
+    </div>
+  </div>
 </body>
 </html>

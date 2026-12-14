@@ -28,12 +28,44 @@
       a.textContent = s.querySelector("h2").textContent.trim();
       nav.appendChild(a);
     });
+    var folds = main.querySelectorAll("section.fold > details");
+    if (folds.length >= 2) {
+      var toggleAll = document.createElement("button");
+      toggleAll.type = "button";
+      toggleAll.className = "toc-toggle-all";
+      toggleAll.textContent = "Expandir todo";
+      toggleAll.addEventListener("click", function () {
+        var anyClosed = Array.prototype.some.call(folds, function (d) { return !d.open; });
+        Array.prototype.forEach.call(folds, function (d) { d.open = anyClosed; });
+        toggleAll.textContent = anyClosed ? "Plegar todo" : "Expandir todo";
+      });
+      nav.appendChild(toggleAll);
+    }
     // Después de la cabecera de la página (la primera tarjeta o bloque).
     var first = main.firstElementChild;
     while (first && (first.matches("p.back") || first.matches("script"))) {
       first = first.nextElementSibling;
     }
     main.insertBefore(nav, first ? first.nextElementSibling : main.firstChild);
+    main.classList.add("has-toc");
+
+    if (window.IntersectionObserver) {
+      var links = nav.querySelectorAll("a");
+      var spy = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              var id = "#" + entry.target.id;
+              links.forEach(function (a) {
+                a.setAttribute("aria-current", a.getAttribute("href") === id ? "true" : "false");
+              });
+            }
+          });
+        },
+        { rootMargin: "-20% 0px -65% 0px" }
+      );
+      sections.forEach(function (s) { spy.observe(s); });
+    }
   }
 
   // Abre la sección plegada a la que apunta el enlace.
@@ -115,6 +147,83 @@
       }
       try { localStorage.setItem("theme", next); } catch (e) {}
       syncThemeBtn();
+    });
+  }
+
+  // Hoja "Más" en navegación móvil.
+  var moreBtn = document.getElementById("more-nav-btn");
+  var moreSheet = document.getElementById("more-nav-sheet");
+  if (moreBtn && moreSheet) {
+    moreBtn.addEventListener("click", function () {
+      var open = !moreSheet.hidden;
+      moreSheet.hidden = open;
+      moreBtn.setAttribute("aria-expanded", open ? "false" : "true");
+    });
+    moreSheet.addEventListener("click", function (e) {
+      if (e.target === moreSheet) {
+        moreSheet.hidden = true;
+        moreBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+
+  // Buscador rápido (search.json).
+  var searchBtn = document.getElementById("search-open");
+  var searchModal = document.getElementById("search-modal");
+  var searchInput = document.getElementById("search-input");
+  var searchResults = document.getElementById("search-results");
+  var searchClose = document.getElementById("search-close");
+  if (searchBtn && searchModal && searchInput && searchResults) {
+    var items = null;
+    var root = searchModal.getAttribute("data-root") || "";
+    function renderResults(query) {
+      if (!items) return;
+      var q = query.trim().toLowerCase();
+      var matches = q
+        ? items.filter(function (i) {
+            return i.label.toLowerCase().indexOf(q) !== -1 || i.sub.toLowerCase().indexOf(q) !== -1;
+          }).slice(0, 12)
+        : items.slice(0, 8);
+      searchResults.innerHTML = "";
+      matches.forEach(function (m) {
+        var li = document.createElement("li");
+        var a = document.createElement("a");
+        a.href = root + m.url;
+        var span = document.createElement("span");
+        span.textContent = m.label;
+        var small = document.createElement("small");
+        small.textContent = m.sub;
+        a.appendChild(span);
+        a.appendChild(small);
+        li.appendChild(a);
+        searchResults.appendChild(li);
+      });
+    }
+    function openSearch() {
+      searchModal.hidden = false;
+      searchInput.focus();
+      if (!items && window.fetch) {
+        fetch(root + "search.json")
+          .then(function (r) { return r.json(); })
+          .then(function (data) { items = data; renderResults(searchInput.value); })
+          .catch(function () { items = []; });
+      } else {
+        renderResults(searchInput.value);
+      }
+    }
+    function closeSearch() { searchModal.hidden = true; }
+    searchBtn.hidden = false;
+    searchBtn.addEventListener("click", openSearch);
+    if (searchClose) searchClose.addEventListener("click", closeSearch);
+    searchModal.addEventListener("click", function (e) { if (e.target === searchModal) closeSearch(); });
+    searchInput.addEventListener("input", function () { renderResults(searchInput.value); });
+    document.addEventListener("keydown", function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch();
+      } else if (e.key === "Escape" && !searchModal.hidden) {
+        closeSearch();
+      }
     });
   }
 })();

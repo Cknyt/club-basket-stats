@@ -427,3 +427,14 @@ def test_ux1_theme_toggle_and_crest(site):
     assert 'id="theme-toggle"' in index
     css = (out / "style.css").read_text(encoding="utf-8")
     assert '[data-theme="dark"]' in css
+
+
+def test_ux2_navigation_and_search_index(site):
+    out, _ = site
+    assert (out / "search.json").exists()
+    search = json.loads((out / "search.json").read_text(encoding="utf-8"))
+    assert any(item["url"] == "captacion.html" for item in search)
+    assert any(item["url"] == "previas/easo-basket-vestuario.html" for item in search)
+    index = (out / "index.html").read_text(encoding="utf-8")
+    assert 'class="bottom-nav no-print"' in index
+    assert 'id="search-modal"' in index

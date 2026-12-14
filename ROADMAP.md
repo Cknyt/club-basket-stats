@@ -44,8 +44,8 @@ Evolución planificada sobre la base de `leioa-sbt-stats`, priorizando impacto r
 - [x] Rediseño de tarjetas KPI, botones y corrección de contraste WCAG AA.
 
 ### Fase UX-2 · Navegación Dual y Buscador Rápido
-- [ ] Barra inferior fija en móvil (*thumb-first*) con menú "Más", cabecera `sticky` y layout amplio con índice lateral fijo (*scroll-spy*) en escritorio.
-- [ ] Buscador rápido global (`search.json`, `Ctrl+K` / lupa) para saltar a equipos, previas, jugadores o partidos.
+- [x] Barra inferior fija en móvil (*thumb-first*) con menú "Más", cabecera `sticky` y layout amplio con índice lateral fijo (*scroll-spy*) en escritorio.
+- [x] Buscador rápido global (`search.json`, `Ctrl+K` / lupa) para saltar a equipos, previas, jugadores o partidos.
 
 ### Fase UX-3 · Tablas Inteligentes e Interactividad
 - [ ] Ordenación por columnas (`tables.js`) con soporte numérico español, mapa de calor sutil por columna y filtros rápidos.
